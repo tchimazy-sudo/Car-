@@ -212,9 +212,52 @@
     font-family: system-ui, -apple-system, sans-serif;
     font-size: 11px;
     font-weight: 800;
-    min-width: 30px;
+    min-width: 34px;
     text-align: right;
     color: var(--text);
+  }
+
+  .dmg-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  #dmg-car-hud {
+    width: 38px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  #dmg-car-hud path, #dmg-car-hud rect {
+    transition: fill 0.18s ease, stroke 0.18s ease;
+  }
+
+  #hp-cond {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.9px;
+    color: #55e67a;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  #hp-cond.crit {
+    animation: condPulse 0.55s ease-in-out infinite alternate;
+  }
+
+  @keyframes condPulse {
+    from { opacity: 0.65; }
+    to { opacity: 1; }
+  }
+
+  .enemy-bar.hit-flash .efill {
+    filter: brightness(1.85);
   }
 
   .hud-center {
@@ -1415,12 +1458,22 @@
       <div class="bar-row">
         <span class="bar-label">HP</span>
         <div class="bar-track"><div id="hp-fill" class="bar-fill"></div></div>
-        <span id="hp-val" class="bar-val">100</span>
+        <span id="hp-val" class="bar-val">360</span>
       </div>
       <div class="bar-row">
         <span class="bar-label">N2O</span>
         <div class="bar-track"><div id="nitro-fill" class="bar-fill"></div></div>
         <span id="nitro-val" class="bar-val">100</span>
+      </div>
+      <div class="dmg-strip" aria-label="Vehicle armor condition">
+        <svg id="dmg-car-hud" viewBox="0 0 64 36" fill="none">
+          <rect id="dmg-z-front" x="48" y="6" width="12" height="24" rx="4" fill="#38d66b" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <rect id="dmg-z-rear"  x="4"  y="6" width="12" height="24" rx="4" fill="#38d66b" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <rect id="dmg-z-left"  x="17" y="4" width="30" height="8"  rx="3" fill="#38d66b" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <rect id="dmg-z-right" x="17" y="24" width="30" height="8" rx="3" fill="#38d66b" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+          <rect x="20" y="13" width="24" height="10" rx="2" fill="rgba(20,24,28,0.85)" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+        </svg>
+        <span id="hp-cond">MINT 100%</span>
       </div>
     </div>
 
@@ -1918,6 +1971,13 @@
     const enemyBarsLayer = document.getElementById("enemy-bars");
     const hpFill = document.getElementById("hp-fill");
     const hpVal = document.getElementById("hp-val");
+    const hpCondEl = document.getElementById("hp-cond");
+    const dmgZoneEls = {
+      front: document.getElementById("dmg-z-front"),
+      rear: document.getElementById("dmg-z-rear"),
+      left: document.getElementById("dmg-z-left"),
+      right: document.getElementById("dmg-z-right")
+    };
     const nitroFill = document.getElementById("nitro-fill");
     const nitroVal = document.getElementById("nitro-val");
     const enemyCountEl = document.getElementById("enemy-count");
@@ -3340,6 +3400,12 @@
       let exhaustY = 0.44, exhaustZ = -2.40;
       let hasFenderArches = true;
       let archColorMat = trimMat;
+      let wingRef = null;
+      let mirrorL = null;
+      let mirrorR = null;
+      let antPivot = null;
+      let wingBaseRot = { x: 0, z: 0 };
+      let wingBaseY = 0;
 
       // Dark contoured underbody chassis tub so car looks grounded from every angle
       const tubW = carType === "buggy" ? 1.54 : 1.98;
@@ -3418,6 +3484,7 @@
           s.moveTo(-2.46, 1.46); s.quadraticCurveTo(-2.22, 1.56, -2.02, 1.42); s.lineTo(-2.46, 1.38); s.closePath();
         }, 2.32, 0.03, 6), paintMat);
         bodyGroup.add(wingBlade);
+        wingRef = wingBlade; wingBaseRot = { x: 0, z: 0 }; wingBaseY = 0;
         [-1.16, 1.16].forEach((ex) => {
           const endPlate = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.28, 0.50), trimMat);
           endPlate.position.set(ex, 1.46, -2.24); bodyGroup.add(endPlate);
@@ -3584,6 +3651,7 @@
         // Subtle trunk lip spoiler
         const lip = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.08, 0.24), trimMat);
         lip.position.set(0, 1.20, -2.18); lip.rotation.x = -0.22; bodyGroup.add(lip);
+        wingRef = lip; wingBaseRot = { x: -0.22, z: 0 }; wingBaseY = 1.20;
 
         archColorMat = darkRubberMat;
         turretY = 1.86; turretZ = -0.58;
@@ -3705,6 +3773,7 @@
           s.moveTo(-2.18, 1.54); s.quadraticCurveTo(-1.90, 1.70, -1.66, 1.48); s.lineTo(-2.18, 1.44); s.closePath();
         }, 2.04, 0.03, 6), paintMat);
         bodyGroup.add(bugWing);
+        wingRef = bugWing; wingBaseRot = { x: 0, z: 0 }; wingBaseY = 0;
 
         hasFenderArches = false; // Open-wheel RC buggy!
         turretY = 1.78; turretZ = -0.35;
@@ -3733,45 +3802,55 @@
         });
       }
 
-      // Aerodynamic side mirrors (on closed-body cars)
+      // Aerodynamic side mirrors (on closed-body cars; detachable on side hits!)
       if (mirrorPos) {
         [-1, 1].forEach((side) => {
+          const mg = new THREE.Group();
           const mStalk = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.07), trimMat);
           mStalk.position.set(side * (mirrorPos.x - 0.04), mirrorPos.y, mirrorPos.z);
           const mCap = new THREE.Mesh(new THREE.SphereGeometry(0.10, 8, 6), paintMat);
           mCap.scale.set(1.2, 0.8, 1.1);
           mCap.position.set(side * (mirrorPos.x + 0.08), mirrorPos.y + 0.02, mirrorPos.z - 0.02);
-          bodyGroup.add(mStalk, mCap);
+          mg.add(mStalk, mCap);
+          bodyGroup.add(mg);
+          if (side < 0) mirrorL = mg; else mirrorR = mg;
         });
       }
 
       // Realistic flexible RC whip antenna + glowing anodized tip
-      addTubeStrut(bodyGroup, antPos, [antPos[0] - 0.06, antTopY, antPos[2] - 0.18], 0.022, darkRubberMat);
+      antPivot = new THREE.Group();
+      antPivot.position.set(antPos[0], antPos[1], antPos[2]);
+      addTubeStrut(antPivot, [0, 0, 0], [-0.06, antTopY - antPos[1], -0.18], 0.022, darkRubberMat);
       const antTip = new THREE.Mesh(
         new THREE.SphereGeometry(0.055, 6, 6),
         new THREE.MeshBasicMaterial({ color: isPlayer ? 0x35e8ff : 0xff6b1a })
       );
-      antTip.position.set(antPos[0] - 0.06, antTopY, antPos[2] - 0.18);
-      bodyGroup.add(antTip);
+      antTip.position.set(-0.06, antTopY - antPos[1], -0.18);
+      antPivot.add(antTip);
+      bodyGroup.add(antPivot);
 
       // Sleek curved front ram bar + subtle chrome spikes (demolition derby signature without ruining curves!)
+      const ramGroup = new THREE.Group();
+      ramGroup.position.set(0, 0.44, hlZ + 0.14);
       const ramW = carType === "buggy" ? 1.56 : 2.12;
       const ramBar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, ramW, 8), chromeMat);
       ramBar.rotation.z = Math.PI / 2;
-      ramBar.position.set(0, 0.44, hlZ + 0.14);
-      bodyGroup.add(ramBar);
+      ramGroup.add(ramBar);
       for (let sx = -ramW * 0.34; sx <= ramW * 0.35; sx += ramW * 0.34) {
         const sp = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.34, 6), chromeMat);
-        sp.rotation.x = Math.PI / 2; sp.position.set(sx, 0.44, hlZ + 0.34); bodyGroup.add(sp);
+        sp.rotation.x = Math.PI / 2; sp.position.set(sx, 0, 0.20); ramGroup.add(sp);
       }
+      bodyGroup.add(ramGroup);
 
-      // Recessed round LED/halogen headlights & sleek taillight bar
-      const hlMat = new THREE.MeshBasicMaterial({ color: isPlayer ? 0xfff8d6 : 0xffcf88 });
+      // Recessed round LED/halogen headlights (separate materials so each can flicker/shatter!) & sleek taillight bar
+      const hlColorBase = isPlayer ? 0xfff8d6 : 0xffcf88;
+      const hlMatL = new THREE.MeshBasicMaterial({ color: hlColorBase });
+      const hlMatR = new THREE.MeshBasicMaterial({ color: hlColorBase });
       const tlMat = new THREE.MeshBasicMaterial({ color: 0xcc1818 });
-      [-hlX, hlX].forEach((hx) => {
+      [-hlX, hlX].forEach((hx, hi) => {
         const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 10), chromeMat);
         ring.rotation.x = Math.PI / 2; ring.position.set(hx, hlY, hlZ - 0.02); bodyGroup.add(ring);
-        const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.10, 10), hlMat);
+        const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.10, 10), hi === 0 ? hlMatL : hlMatR);
         hl.rotation.x = Math.PI / 2; hl.position.set(hx, hlY, hlZ); bodyGroup.add(hl);
       });
       [-tlX, tlX].forEach((tx) => {
@@ -3889,7 +3968,61 @@
         scene.add(blobShadow);
       }
 
-      const visualObj = { root, bodyGroup, frontPivots, wheelMeshes, gunMount, muzzleL, muzzleR, flames, tlMat, paintMat, glassMat, chromeMat, rimMat, whiteMat, baseLift: lift, blobShadow, beamGroup, policeLights };
+      // Live real-time damage overlay strips (scorch, dents & glass cracks — hidden at 100% HP & omitted from Godot export)
+      let dmgParts = null;
+      if (!forExport) {
+        const makeScuffMat = (col, op) => new THREE.MeshBasicMaterial({
+          color: col, transparent: true, opacity: op, depthWrite: false
+        });
+        const scorchGroup = new THREE.Group();
+        const mkScuff = (w, h, l, x, y, z, rx, ry, rz, col) => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), makeScuffMat(col, 0));
+          m.position.set(x, y, z);
+          m.rotation.set(rx, ry, rz);
+          m.visible = false;
+          scorchGroup.add(m);
+          return m;
+        };
+        const scorchFront = [
+          mkScuff(1.25, 0.05, 0.65, -0.22, hlY + 0.36, hlZ - 0.90, 0.08, 0.25, 0, 0x1e1814),
+          mkScuff(0.90, 0.05, 0.42,  0.42, hlY + 0.28, hlZ - 0.56, 0.10, -0.35, 0, 0x120f0d),
+          mkScuff(0.55, 0.06, 0.12,  0.00, hlY + 0.35, hlZ - 0.98, 0.05, 0.65, 0, 0x8a8f96) // bare metal scrape
+        ];
+        const scorchRear = [
+          mkScuff(1.30, 0.05, 0.55,  0.12, tlY + 0.28, tlZ + 0.42, -0.05, -0.22, 0, 0x1b1612),
+          mkScuff(0.75, 0.06, 0.14, -0.38, tlY + 0.12, tlZ + 0.12,  0.00,  0.18, 0, 0x7e838a)
+        ];
+        const scorchLeft = [
+          mkScuff(0.06, 0.22, 1.35, -1.16, hlY + 0.04,  0.22, 0.05, 0, 0.08, 0x1d1814),
+          mkScuff(0.06, 0.09, 1.15, -1.18, hlY + 0.14, -0.32, 0.08, 0, 0.00, 0x9aa0a6)
+        ];
+        const scorchRight = [
+          mkScuff(0.06, 0.22, 1.35,  1.16, hlY + 0.04, -0.18, -0.06, 0, -0.08, 0x1d1814),
+          mkScuff(0.06, 0.09, 1.15,  1.18, hlY + 0.14,  0.34,  0.06, 0,  0.00, 0x9aa0a6)
+        ];
+        const glassCracks = [
+          mkScuff(0.95, 0.04, 0.05, -0.24, turretY - 0.36, 0.72, 0.75,  0.00,  0.48, 0xd8eef8),
+          mkScuff(0.68, 0.04, 0.04,  0.26, turretY - 0.40, 0.68, 0.72,  0.00, -0.62, 0xd8eef8),
+          mkScuff(0.55, 0.04, 0.04,  0.00, turretY - 0.32, 0.62, 0.76,  0.00,  0.14, 0xe8f6ff)
+        ];
+        bodyGroup.add(scorchGroup);
+
+        dmgParts = {
+          hlMatL, hlMatR, hlColorBase,
+          ramGroup, ramBasePos: ramGroup.position.clone(),
+          wingRef, wingBaseRot, wingBaseY,
+          mirrorL, mirrorR,
+          antPivot,
+          gunMount, turretBaseY: turretY,
+          scorchFront, scorchRear, scorchLeft, scorchRight, glassCracks,
+          bodyBaseScale: new THREE.Vector3(1, 1, 1),
+          glassBaseColor: 0x0d1924,
+          scorchTempCol: new THREE.Color(),
+          baseColObj: new THREE.Color(bodyColor)
+        };
+      }
+
+      const visualObj = { root, bodyGroup, frontPivots, wheelMeshes, gunMount, muzzleL, muzzleR, flames, tlMat, paintMat, glassMat, chromeMat, rimMat, whiteMat, baseLift: lift, blobShadow, beamGroup, policeLights, dmgParts };
       if (!forExport) applyCarMaterialSettings(visualObj);
       return visualObj;
     }
@@ -4179,9 +4312,7 @@
       car.nitro = 100;
       car.alive = true;
       car.respawnTimer = 0;
-      car.visual.paintMat.color.setHex(car.baseColor);
-      car.visual.paintMat.roughness = settings.glossy ? 0.14 : 0.62;
-      car.visual.paintMat.metalness = settings.glossy ? 0.66 : 0.25;
+      resetCarDamage(car);
       car.visual.root.position.set(car.x, car.y, car.z);
       car.visual.root.rotation.y = car.yaw;
       if (car.isPlayer) respawnBanner.style.display = "none";
@@ -4288,11 +4419,18 @@
             c.hp = s.hp;
             c.maxHp = s.maxHp || c.maxHp;
             c.respawnTimer = s.rt || 0;
+            if (Array.isArray(s.dz) && c.dmgZones) {
+              c.dmgZones.front = s.dz[0] || 0;
+              c.dmgZones.rear  = s.dz[1] || 0;
+              c.dmgZones.left  = s.dz[2] || 0;
+              c.dmgZones.right = s.dz[3] || 0;
+            }
             if (c.isPlayer) {
               c.missiles = s.missiles || 0;
               if (s.hp < prevHp - 0.5) {
-                cameraShake = Math.min(1.5, cameraShake + (prevHp - s.hp) * 0.03);
-                lastDamageFlash = Math.min(1, lastDamageFlash + 0.3);
+                if (prevHp - s.hp >= 12) cameraShake = Math.min(1.5, cameraShake + (prevHp - s.hp) * 0.025);
+                lastDamageFlash = Math.min(1, lastDamageFlash + 0.26);
+                c.hitFlash = 1.0;
               }
               if (c.alive && !s.alive) {
                 c.alive = false;
@@ -4300,13 +4438,16 @@
               } else if (!c.alive && s.alive) {
                 respawnCar(c, c.spawnSlot);
               }
+              updateCarDamageVisuals(c, 0.016);
             } else {
+              if (s.hp < prevHp - 0.5) c.enemyHitFlash = 0.14;
               c.alive = s.alive;
               c.netTarget = s;
               if (!s.alive) {
                 c.visual.paintMat.color.setHex(0x1f1c1a);
                 c.visual.flames.forEach((f) => f.visible = false);
               }
+              updateCarDamageVisuals(c, 0.016);
             }
           });
           // Sync pickups list from host
@@ -4366,7 +4507,7 @@
           if (msg.id === mpMyId) {
             sfx.playPickup(msg.kind);
             if (msg.kind === "nitro" && player) player.nitro = Math.min(100, player.nitro + 65);
-            showToast(msg.kind === "repair" ? "+42 ARMOR REPAIR!" : msg.kind === "nitro" ? "NITRO REFILLED!" : "+3 MISSILES!", "#4af27b");
+            showToast(msg.kind === "repair" ? "+85 ARMOR REPAIR!" : msg.kind === "nitro" ? "NITRO REFILLED!" : "+3 MISSILES!", "#4af27b");
           }
         } else if (msg.t === "player_left") {
           const leftName = msg.name || "Player";
@@ -4485,7 +4626,7 @@
         enemyBarsLayer.appendChild(barEl);
       }
 
-      const baseHp = (cfg.isPlayer || cfg.isHuman ? 120 : 88) * spec.hpMult;
+      const baseHp = (cfg.isPlayer || cfg.isHuman ? 360 : 260) * spec.hpMult;
       return {
         isPlayer: !!cfg.isPlayer,
         isHuman: cfg.isHuman !== undefined ? !!cfg.isHuman : !!cfg.isPlayer,
@@ -4520,8 +4661,14 @@
         oilTimer: 0,
         onGround: true,
         smokeTimer: 0,
+        steamTimer: 0,
+        sparkTimer: 0,
         dustTimer: 0,
         skidTimer: 0,
+        hitFlash: 0,
+        enemyHitFlash: 0,
+        dmgZones: { front: 0, rear: 0, left: 0, right: 0 },
+        mirrorsDetached: { left: false, right: false },
         netTarget: null,
         // AI helpers
         aiTarget: null,
@@ -4641,7 +4788,231 @@
     // ============================================================
     // COMBAT & DAMAGE
     // ============================================================
-    function damageCar(car, amt, attacker, knockX, knockZ) {
+    function getDamageStageInfo(hpRatio) {
+      if (hpRatio <= 0)    return { label: "WRECKED",  color: "#ff3b3b", crit: true };
+      if (hpRatio <= 0.25) return { label: "CRITICAL", color: "#ff4757", crit: true };
+      if (hpRatio <= 0.50) return { label: "DAMAGED",  color: "#ff8c2b", crit: false };
+      if (hpRatio <= 0.75) return { label: "DENTED",   color: "#f5c044", crit: false };
+      if (hpRatio < 0.96)  return { label: "SCUFFED",  color: "#a8e662", crit: false };
+      return { label: "MINT", color: "#55e67a", crit: false };
+    }
+
+    function zoneColorHex(zDmg) {
+      if (zDmg >= 0.78) return "#ff3b3b";
+      if (zDmg >= 0.50) return "#ff8c2b";
+      if (zDmg >= 0.22) return "#f5c044";
+      return "#38d66b";
+    }
+
+    function resetCarDamage(car) {
+      if (!car) return;
+      car.dmgZones = { front: 0, rear: 0, left: 0, right: 0 };
+      car.mirrorsDetached = { left: false, right: false };
+      car.hitFlash = 0;
+      car.enemyHitFlash = 0;
+      const dp = car.visual && car.visual.dmgParts;
+      if (dp) {
+        if (dp.mirrorL) dp.mirrorL.visible = true;
+        if (dp.mirrorR) dp.mirrorR.visible = true;
+        dp.ramGroup.position.copy(dp.ramBasePos);
+        dp.ramGroup.rotation.set(0, 0, 0);
+        if (dp.wingRef) {
+          dp.wingRef.rotation.x = dp.wingBaseRot.x;
+          dp.wingRef.rotation.z = dp.wingBaseRot.z;
+          dp.wingRef.position.y = dp.wingBaseY;
+        }
+        if (dp.antPivot) dp.antPivot.rotation.set(0, 0, 0);
+        if (dp.gunMount) {
+          dp.gunMount.rotation.set(0, 0, 0);
+          dp.gunMount.position.y = dp.turretBaseY;
+        }
+        dp.hlMatL.color.setHex(dp.hlColorBase);
+        dp.hlMatR.color.setHex(dp.hlColorBase);
+        [dp.scorchFront, dp.scorchRear, dp.scorchLeft, dp.scorchRight, dp.glassCracks].forEach((arr) => {
+          arr.forEach((m) => { m.visible = false; m.material.opacity = 0; });
+        });
+        car.visual.bodyGroup.scale.set(1, 1, 1);
+      }
+      car.visual.frontPivots.forEach((pv) => { pv.rotation.z = 0; });
+      if (car.visual.paintMat) {
+        car.visual.paintMat.color.setHex(car.baseColor);
+        car.visual.paintMat.roughness = settings.glossy ? 0.10 : 0.62;
+        car.visual.paintMat.metalness = settings.glossy ? 0.58 : 0.20;
+        if ("clearcoat" in car.visual.paintMat) {
+          car.visual.paintMat.clearcoat = settings.glossy ? 1.0 : 0.0;
+          car.visual.paintMat.clearcoatRoughness = settings.glossy ? 0.04 : 0.65;
+        }
+      }
+      if (car.visual.glassMat) {
+        car.visual.glassMat.color.setHex(0x0d1924);
+        car.visual.glassMat.roughness = 0.04;
+        if ("clearcoat" in car.visual.glassMat) car.visual.glassMat.clearcoat = 1.0;
+      }
+      if (car.visual.whiteMat) {
+        car.visual.whiteMat.color.setHex(0xf4f7fa);
+        car.visual.whiteMat.roughness = settings.glossy ? 0.12 : 0.58;
+      }
+    }
+
+    const _dmgColChar = new THREE.Color(0x221b17);
+    const _dmgColFlash = new THREE.Color(0xffd2a6);
+    const _dmgColWhite = new THREE.Color(0xf4f7fa);
+    const _dmgColWhiteChar = new THREE.Color(0x3a322d);
+    const _dmgColGlassCloud = new THREE.Color(0x2d3236);
+    const _dmgColTemp = new THREE.Color();
+
+    function updateCarDamageVisuals(car, dt) {
+      if (!car || !car.visual) return;
+      const v = car.visual;
+      const dp = v.dmgParts;
+      if (!dp) return;
+
+      const hpRatio = Math.max(0, Math.min(1, car.hp / Math.max(1, car.maxHp)));
+      const d = 1 - hpRatio; // 0 = mint, 1 = wrecked
+      const dz = car.dmgZones || { front: 0, rear: 0, left: 0, right: 0 };
+
+      if (car.hitFlash > 0) car.hitFlash = Math.max(0, car.hitFlash - dt * 5.8);
+      if (car.enemyHitFlash > 0) car.enemyHitFlash = Math.max(0, car.enemyHitFlash - dt);
+
+      // 1. Real-time glossy paint degradation -> dull, dusty, scorched charcoal + brief white/orange hit flash
+      dp.scorchTempCol.copy(dp.baseColObj);
+      const scorchMix = !car.alive ? 0.92 : Math.min(0.76, d * 0.72);
+      dp.scorchTempCol.lerp(_dmgColChar, scorchMix);
+      if (car.hitFlash > 0.02 && car.alive) {
+        dp.scorchTempCol.lerp(_dmgColFlash, car.hitFlash * 0.45);
+      }
+      v.paintMat.color.copy(dp.scorchTempCol);
+
+      const gOn = !!settings.glossy;
+      const wear = Math.min(1, d * 1.15);
+      v.paintMat.roughness = !car.alive ? 0.96 : (gOn ? (0.10 + wear * 0.76) : (0.62 + wear * 0.30));
+      v.paintMat.metalness = !car.alive ? 0.14 : (gOn ? (0.58 - wear * 0.36) : (0.20 - wear * 0.08));
+      if ("clearcoat" in v.paintMat) {
+        v.paintMat.clearcoat = !car.alive ? 0.0 : (gOn ? Math.max(0.05, 1.0 - wear * 0.92) : 0.0);
+        v.paintMat.clearcoatRoughness = gOn ? (0.04 + wear * 0.68) : 0.65;
+      }
+      if (v.whiteMat) {
+        _dmgColTemp.copy(_dmgColWhite).lerp(_dmgColWhiteChar, scorchMix * 0.85);
+        v.whiteMat.color.copy(_dmgColTemp);
+        v.whiteMat.roughness = gOn ? (0.12 + wear * 0.74) : 0.68;
+      }
+
+      // 2. Windshield & glass clouding + progressive diagonal cracks
+      if (v.glassMat) {
+        _dmgColTemp.setHex(dp.glassBaseColor).lerp(_dmgColGlassCloud, Math.min(0.82, d * 0.9));
+        v.glassMat.color.copy(_dmgColTemp);
+        v.glassMat.roughness = 0.04 + wear * 0.58;
+        if ("clearcoat" in v.glassMat) v.glassMat.clearcoat = Math.max(0.05, 1.0 - wear * 0.85);
+      }
+      const crackThresholds = [0.22, 0.45, 0.66];
+      dp.glassCracks.forEach((cm, idx) => {
+        const show = d >= crackThresholds[idx] || dz.front >= crackThresholds[idx];
+        cm.visible = show;
+        if (show) cm.material.opacity = Math.min(0.86, 0.35 + (d - crackThresholds[idx]) * 1.1);
+      });
+
+      // 3. Localized zone scorch & bare-metal scrape decals
+      const applyZoneDecals = (arr, zVal) => {
+        arr.forEach((m, idx) => {
+          const thresh = idx === 0 ? 0.14 : (idx === 1 ? 0.36 : 0.58);
+          const vis = zVal >= thresh || (!car.alive && idx < 2);
+          m.visible = vis;
+          if (vis) {
+            const eff = !car.alive ? 0.88 : Math.min(0.84, 0.25 + (zVal - thresh) * 1.05);
+            m.material.opacity = eff;
+          }
+        });
+      };
+      applyZoneDecals(dp.scorchFront, Math.max(dz.front, d * 0.45));
+      applyZoneDecals(dp.scorchRear,  Math.max(dz.rear,  d * 0.35));
+      applyZoneDecals(dp.scorchLeft,  Math.max(dz.left,  d * 0.35));
+      applyZoneDecals(dp.scorchRight, Math.max(dz.right, d * 0.35));
+
+      // 4. Physical crumpling & crooked parts (subtle, unmistakable & glossy-safe!)
+      const fBend = Math.min(1, dz.front * 0.85 + d * 0.35);
+      const rBend = Math.min(1, dz.rear * 0.85 + d * 0.28);
+      const sideSkew = (dz.right - dz.left); // -1..+1
+
+      // Slight front/rear compression + chassis bow
+      v.bodyGroup.scale.set(
+        1 + Math.max(dz.front, dz.rear) * 0.032,
+        1 - d * 0.038,
+        1 - (fBend + rBend) * 0.042
+      );
+
+      // Front ram bar bends/droops on front impacts
+      dp.ramGroup.position.set(
+        dp.ramBasePos.x + sideSkew * 0.08,
+        dp.ramBasePos.y - fBend * 0.14,
+        dp.ramBasePos.z - fBend * 0.16
+      );
+      dp.ramGroup.rotation.set(fBend * 0.24, sideSkew * fBend * 0.22, (sideSkew >= 0 ? 1 : -1) * fBend * 0.14);
+
+      // Rear wing/spoiler tilts crookedly on rear damage
+      if (dp.wingRef) {
+        dp.wingRef.rotation.x = dp.wingBaseRot.x - rBend * 0.22;
+        dp.wingRef.rotation.z = dp.wingBaseRot.z + (sideSkew >= 0 ? 1 : -1) * rBend * 0.18;
+        dp.wingRef.position.y = dp.wingBaseY - rBend * 0.06;
+      }
+
+      // RC whip antenna bends sideways & shivers with wear
+      if (dp.antPivot) {
+        dp.antPivot.rotation.z = d * 0.58 * (sideSkew >= 0 ? -1 : 1) + Math.sin(matchTime * 15 + car.x) * (d * 0.07);
+        dp.antPivot.rotation.x = -d * 0.32;
+      }
+
+      // Roof turret slumps slightly at critical damage
+      if (dp.gunMount) {
+        dp.gunMount.rotation.z = d > 0.55 ? (d - 0.55) * 0.32 * (car.x % 2 > 1 ? 1 : -1) : 0;
+        dp.gunMount.position.y = dp.turretBaseY - d * 0.05;
+      }
+
+      // Side mirrors knock off on heavy side damage!
+      if (dp.mirrorL && dz.left >= 0.58 && !car.mirrorsDetached.left) {
+        car.mirrorsDetached.left = true;
+        dp.mirrorL.visible = false;
+        spawnParticle(car.x, car.y + 0.65, car.z, -Math.cos(car.yaw) * 6, 4.5, Math.sin(car.yaw) * 6, car.baseColor, 0.20, 0.55, 16, 0);
+      }
+      if (dp.mirrorR && dz.right >= 0.58 && !car.mirrorsDetached.right) {
+        car.mirrorsDetached.right = true;
+        dp.mirrorR.visible = false;
+        spawnParticle(car.x, car.y + 0.65, car.z, Math.cos(car.yaw) * 6, 4.5, -Math.sin(car.yaw) * 6, car.baseColor, 0.20, 0.55, 16, 0);
+      }
+
+      // 5. Headlights flicker & shatter independently
+      const tBlink = Math.sin(matchTime * 32 + car.z * 3) + Math.sin(matchTime * 19 + car.x * 5);
+      if (!car.alive || dz.front > 0.72 || hpRatio < 0.38) {
+        dp.hlMatL.color.setHex(0x161616);
+      } else if (dz.front > 0.35 || hpRatio < 0.68) {
+        dp.hlMatL.color.setHex(tBlink > 0.2 ? dp.hlColorBase : 0x332c22);
+      } else {
+        dp.hlMatL.color.setHex(dp.hlColorBase);
+      }
+      if (!car.alive || dz.front > 0.90 || hpRatio < 0.22) {
+        dp.hlMatR.color.setHex(0x161616);
+      } else if (dz.front > 0.52 || hpRatio < 0.48) {
+        dp.hlMatR.color.setHex(tBlink < -0.15 ? dp.hlColorBase : 0x332c22);
+      } else {
+        dp.hlMatR.color.setHex(dp.hlColorBase);
+      }
+
+      // 6. Bent front wheel camber on heavy front/side damage
+      if (v.frontPivots && v.frontPivots.length >= 2) {
+        const lCamber = car.alive ? Math.min(0.24, dz.left * 0.22 + (hpRatio < 0.35 ? 0.08 : 0)) : 0.34;
+        const rCamber = car.alive ? Math.min(0.24, dz.right * 0.22 + (hpRatio < 0.35 ? 0.08 : 0)) : 0.30;
+        v.frontPivots[0].rotation.z = lCamber;
+        v.frontPivots[1].rotation.z = -rCamber;
+      }
+
+      // Wrecked collapse tilt
+      if (!car.alive) {
+        v.bodyGroup.rotation.z = 0.16;
+        v.bodyGroup.rotation.x = 0.10;
+        v.bodyGroup.position.y = Math.max(-0.18, (v.baseLift || 0) - 0.18);
+      }
+    }
+
+    function damageCar(car, amt, attacker, knockX, knockZ, hitX, hitZ) {
       if (!car.alive || gameState !== "playing") return;
       if (mpMode === "client") return; // Host is authoritative for damage
       car.hp -= amt;
@@ -4649,21 +5020,74 @@
         car.vx += knockX;
         car.vz += knockZ;
       }
+
+      // Accumulate localized impact zone damage from exact hit direction!
+      const dz = car.dmgZones || (car.dmgZones = { front: 0, rear: 0, left: 0, right: 0 });
+      let hitZone = "front";
+      if (hitX !== undefined && hitZ !== undefined) {
+        const dx = hitX - car.x;
+        const dzw = hitZ - car.z;
+        const len = Math.hypot(dx, dzw) || 1;
+        const sin = Math.sin(car.yaw), cos = Math.cos(car.yaw);
+        const fwdDot = (dx * sin + dzw * cos) / len;
+        const rightDot = (dx * cos - dzw * sin) / len;
+        if (Math.abs(fwdDot) >= Math.abs(rightDot)) {
+          hitZone = fwdDot >= 0 ? "front" : "rear";
+        } else {
+          hitZone = rightDot >= 0 ? "right" : "left";
+        }
+      } else {
+        const zones = ["front", "rear", "left", "right"];
+        hitZone = zones[Math.floor(Math.random() * zones.length)];
+      }
+      const zoneGain = Math.min(0.45, (amt / Math.max(1, car.maxHp)) * 2.65);
+      dz[hitZone] = Math.min(1.0, (dz[hitZone] || 0) + zoneGain);
+
+      // Visual & physical hit reaction (sparks, paint chips, debris, suspension jolt)
+      car.hitFlash = Math.min(1.0, (car.hitFlash || 0) + Math.max(0.32, Math.min(1.0, amt * 0.045)));
+      car.enemyHitFlash = 0.14;
+      car.suspVel = (car.suspVel || 0) - Math.min(5.2, 0.9 + amt * 0.09);
+
+      const chipX = hitX !== undefined ? (car.x + hitX) * 0.5 : car.x;
+      const chipZ = hitZ !== undefined ? (car.z + hitZ) * 0.5 : car.z;
+      const chipCount = amt >= 18 ? 6 : (amt >= 6 ? 3 : 2);
+      for (let i = 0; i < chipCount; i++) {
+        const isSpark = i % 2 === 0;
+        spawnParticle(
+          chipX + (Math.random() - 0.5) * 0.35,
+          car.y + 0.52 + Math.random() * 0.32,
+          chipZ + (Math.random() - 0.5) * 0.35,
+          (Math.random() - 0.5) * (amt >= 18 ? 11 : 7),
+          2.2 + Math.random() * 3.8,
+          (Math.random() - 0.5) * (amt >= 18 ? 11 : 7),
+          isSpark ? 0xffd24c : car.baseColor,
+          isSpark ? 0.18 : 0.22,
+          isSpark ? 0.26 : 0.52,
+          16,
+          0
+        );
+      }
+      // Flying scrap metal shard on heavy impacts
+      if (amt >= 16) {
+        spawnParticle(chipX, car.y + 0.65, chipZ,
+          (Math.random() - 0.5) * 10, 4.5 + Math.random() * 2.5, (Math.random() - 0.5) * 10,
+          0x2d2926, 0.28, 0.65, 18, 0);
+      }
+
       if (car.isPlayer) {
-        if (amt >= 14) cameraShake = Math.min(1.0, cameraShake + amt * 0.02);
-        lastDamageFlash = Math.min(1, lastDamageFlash + Math.max(0.18, amt * 0.032));
+        if (amt >= 16) cameraShake = Math.min(1.0, cameraShake + amt * 0.016);
+        lastDamageFlash = Math.min(1, lastDamageFlash + Math.max(0.14, amt * 0.018));
       }
 
       if (car.hp <= 0) {
         car.hp = 0;
         car.alive = false;
         car.vx *= 0.25; car.vz *= 0.25;
-        car.visual.paintMat.color.setHex(0x1f1c1a);
-        car.visual.paintMat.roughness = 0.96;
         car.visual.flames.forEach((f) => f.visible = false);
         car.visual.muzzleL.visible = false;
         car.visual.muzzleR.visible = false;
         if (car.barEl) car.barEl.style.display = "none";
+        updateCarDamageVisuals(car, 0.016);
         spawnExplosion(car.x, car.y + 0.8, car.z, 1.35);
         sfx.playExplosion();
         cameraShake = Math.min(2.2, cameraShake + (car.isPlayer ? 2.0 : 1.05));
@@ -4684,6 +5108,8 @@
             setTimeout(() => { if (gameState === "playing") endMatch(false); }, 900);
           }
         }
+      } else {
+        updateCarDamageVisuals(car, 0.016);
       }
     }
 
@@ -4708,7 +5134,7 @@
           const falloff = 1 - d / 10.5;
           const nx = d > 0.1 ? dx / d : 0;
           const nz = d > 0.1 ? dz / d : 1;
-          damageCar(c, 34 * falloff, null, nx * 18 * falloff, nz * 18 * falloff);
+          damageCar(c, 42 * falloff, null, nx * 18 * falloff, nz * 18 * falloff, b.x, b.z);
           c.vy = Math.max(c.vy, 6.5 * falloff);
         }
       });
@@ -4717,7 +5143,7 @@
     function fireMachineGun(car) {
       if (car.gunCooldown > 0 || !car.alive) return;
       const spec = car.spec || CAR_ROSTER[0];
-      car.gunCooldown = (car.isPlayer || car.isHuman ? 0.105 : 0.22) / spec.rofMult;
+      car.gunCooldown = (car.isPlayer || car.isHuman ? 0.125 : 0.32) / spec.rofMult;
       car.muzzleTimer = 0.05;
       car.gunSide = !car.gunSide;
 
@@ -4731,7 +5157,7 @@
       const oy = car.y + 1.95 * CAR_SCALE;
       const oz = car.z + cos * (2.1 * CAR_SCALE) + rightZ * sideOffset;
 
-      const spread = car.isPlayer ? 0.025 : 0.09;
+      const spread = car.isPlayer ? 0.025 : 0.13;
       const ang = car.yaw + (Math.random() - 0.5) * spread;
       const spd = 68;
 
@@ -4749,7 +5175,7 @@
         vy: 0,
         vz: Math.cos(ang) * spd,
         life: 1.15,
-        dmg: (car.isPlayer || car.isHuman ? 8 : 4.2) * spec.dmgMult
+        dmg: (car.isPlayer || car.isHuman ? 4.2 : 1.8) * spec.dmgMult
       });
 
       if (car.gunSide) {
@@ -4799,7 +5225,7 @@
         yaw: car.yaw,
         spd: 42,
         life: 3.4,
-        dmg: 38 * ((car.spec && car.spec.dmgMult) || 1)
+        dmg: 48 * ((car.spec && car.spec.dmgMult) || 1)
       });
 
       if (car.isPlayer) {
@@ -4871,9 +5297,9 @@
       // Seek pickup if hurt
       let tx = car.aiTarget.x;
       let tz = car.aiTarget.z;
-      if (car.hp < 40) {
+      if (car.hp < car.maxHp * 0.48) {
         const rep = pickups.find((p) => p.type === "repair");
-        if (rep && Math.hypot(rep.x - car.x, rep.z - car.z) < 28) {
+        if (rep && Math.hypot(rep.x - car.x, rep.z - car.z) < 30) {
           tx = rep.x; tz = rep.z;
         }
       }
@@ -4910,7 +5336,7 @@
 
       const steer = Math.max(-1, Math.min(1, diff * 2.3));
       const throttle = Math.abs(diff) > 1.8 ? 0.35 : 0.92;
-      const fire = dist < 38 && Math.abs(diff) < 0.28 && car.aiTarget.alive;
+      const fire = dist < 34 && Math.abs(diff) < 0.25 && car.aiTarget.alive;
       const nitro = dist > 16 && dist < 32 && Math.abs(diff) < 0.22 && car.nitro > 45;
 
       return { throttle, steer, fire, nitro };
@@ -4935,21 +5361,52 @@
         car.visual.policeLights.blueM.color.setHex(blink ? 0x0a2244 : 0x22aaff);
       }
 
-      // Damaged smoke & fire (respects Smoke Particles toggle; fire stays visible)
+      // Progressive real-time damage trail: steam (75-50%) -> dark smoke + scrape sparks (50-25%) -> fire + thick smoke (25-0%) -> wreck column
       const hpRatio = car.hp / car.maxHp;
-      if (!car.alive || hpRatio < 0.65) {
-        car.smokeTimer -= dt;
-        if (car.smokeTimer <= 0) {
-          car.smokeTimer = !car.alive ? 0.16 : hpRatio < 0.35 ? 0.065 : 0.12;
-          const sx = car.x + (Math.random() - 0.5) * 0.45;
-          const sz = car.z + (Math.random() - 0.5) * 0.45;
-          if (settings.smoke) {
-            spawnParticle(sx, car.y + 0.75, sz, (Math.random() - 0.5) * 1.4, 2.0 + Math.random() * 1.8, (Math.random() - 0.5) * 1.4,
-              !car.alive ? 0x1b1918 : 0x3b3532, !car.alive ? 0.62 : 0.38, 0.7 + Math.random() * 0.3, -1.0, 0.9);
+      if (!car.alive || hpRatio < 0.78) {
+        const hSin = Math.sin(car.yaw), hCos = Math.cos(car.yaw);
+        const hoodX = car.x + hSin * (1.2 * CAR_SCALE);
+        const hoodZ = car.z + hCos * (1.2 * CAR_SCALE);
+
+        // Light white radiator steam (75% - 45% HP)
+        if (car.alive && hpRatio < 0.78 && hpRatio >= 0.42 && settings.smoke) {
+          car.steamTimer = (car.steamTimer || 0) - dt;
+          if (car.steamTimer <= 0) {
+            car.steamTimer = 0.22 + hpRatio * 0.16;
+            spawnParticle(hoodX + (Math.random() - 0.5) * 0.3, car.y + 0.72, hoodZ + (Math.random() - 0.5) * 0.3,
+              (Math.random() - 0.5) * 1.1, 1.8 + Math.random() * 1.2, (Math.random() - 0.5) * 1.1,
+              0xd8dce0, 0.26, 0.65, -0.7, 0.8);
           }
-          if (car.alive && hpRatio < 0.35) {
-            spawnParticle(sx, car.y + 0.68, sz, (Math.random() - 0.5) * 1.0, 2.5 + Math.random() * 1.8, (Math.random() - 0.5) * 1.0,
-              Math.random() > 0.4 ? 0xff6b1a : 0xffdf40, 0.32, 0.32, -0.8, 0.3);
+        }
+
+        // Progressive gray -> black smoke & flames
+        if (!car.alive || hpRatio < 0.55) {
+          car.smokeTimer -= dt;
+          if (car.smokeTimer <= 0) {
+            car.smokeTimer = !car.alive ? 0.15 : hpRatio < 0.26 ? 0.065 : 0.125;
+            const sx = hoodX + (Math.random() - 0.5) * 0.4;
+            const sz = hoodZ + (Math.random() - 0.5) * 0.4;
+            if (settings.smoke) {
+              const sCol = !car.alive ? 0x161413 : (hpRatio < 0.26 ? 0x26211f : 0x4c4642);
+              const sSz  = !car.alive ? 0.64 : (hpRatio < 0.26 ? 0.46 : 0.34);
+              spawnParticle(sx, car.y + 0.74, sz, (Math.random() - 0.5) * 1.4, 2.0 + Math.random() * 1.9, (Math.random() - 0.5) * 1.4,
+                sCol, sSz, 0.72 + Math.random() * 0.32, -1.0, 0.9);
+            }
+            if (car.alive && hpRatio < 0.26) {
+              spawnParticle(sx, car.y + 0.68, sz, (Math.random() - 0.5) * 1.1, 2.6 + Math.random() * 1.9, (Math.random() - 0.5) * 1.1,
+                Math.random() > 0.38 ? 0xff6b1a : 0xffdf40, 0.34, 0.30, -0.9, 0.3);
+            }
+          }
+        }
+
+        // Electrical/metal scrape sparks when damaged and driving fast
+        if (car.alive && hpRatio < 0.50 && Math.hypot(car.vx, car.vz) > 9) {
+          car.sparkTimer = (car.sparkTimer || 0) - dt;
+          if (car.sparkTimer <= 0) {
+            car.sparkTimer = hpRatio < 0.25 ? 0.11 : 0.24;
+            spawnParticle(car.x + (Math.random() - 0.5) * 0.6, car.y + 0.26, car.z + (Math.random() - 0.5) * 0.6,
+              (Math.random() - 0.5) * 5 - car.vx * 0.22, 1.8 + Math.random() * 2.0, (Math.random() - 0.5) * 5 - car.vz * 0.22,
+              0xffd24c, 0.14, 0.22, 14, 0);
           }
         }
       }
@@ -5013,9 +5470,10 @@
         if (usingNitro) f.scale.set(1, 0.8 + Math.random() * 0.5, 1);
       });
 
-      // Acceleration / braking scaled by car spec & ground surface
-      const baseMax = (usingNitro ? 39 : (car.isPlayer ? 27 : 23.5)) * spec.spdMult * gCfg.speedMult;
-      const accel = (usingNitro ? 36 : (car.isPlayer ? 22 : 18)) * spec.spdMult;
+      // Subtle real-time engine wear when heavily damaged (up to -12% speed at critical HP)
+      const wearMult = hpRatio < 0.50 ? (0.88 + (hpRatio / 0.50) * 0.12) : 1.0;
+      const baseMax = (usingNitro ? 39 : (car.isPlayer ? 27 : 23.5)) * spec.spdMult * gCfg.speedMult * wearMult;
+      const accel = (usingNitro ? 36 : (car.isPlayer ? 22 : 18)) * spec.spdMult * wearMult;
       if (car.onGround) {
         if (car.throttleSmoothed > 0.03) {
           fwdSpd += accel * car.throttleSmoothed * dt;
@@ -5143,8 +5601,8 @@
           if (vn < 0) {
             car.vx -= 1.55 * vn * nx;
             car.vz -= 1.55 * vn * nz;
-            if (Math.abs(vn) > 13) {
-              damageCar(car, Math.abs(vn) * 0.25, null, 0, 0);
+            if (Math.abs(vn) > 13.5) {
+              damageCar(car, Math.abs(vn) * 0.18, null, 0, 0, o.x, o.z);
               if (car.isPlayer) sfx.playCrash(Math.abs(vn) / 22);
             }
           }
@@ -5207,9 +5665,13 @@
       car.suspOffset = Math.max(-0.34, Math.min(0.42, (car.suspOffset || 0) + car.suspVel * dt));
       car.visual.bodyGroup.position.y = (car.visual.baseLift || 0) + car.suspOffset;
 
-      // Sync visual mesh + body roll/pitch + spinning/steering wheels
+      // Sync visual mesh + body roll/pitch + spinning/steering/wobbling wheels + real-time damage state
       car.wheelSpin += (fwdSpd * dt * 1.65) / CAR_SCALE;
-      car.visual.wheelMeshes.forEach((w) => { w.rotation.x = car.wheelSpin; });
+      const wobble = hpRatio < 0.55 ? (0.55 - hpRatio) * 0.20 : 0;
+      car.visual.wheelMeshes.forEach((w, wi) => {
+        w.rotation.x = car.wheelSpin;
+        w.rotation.z = wobble > 0 ? Math.sin(car.wheelSpin + wi * 1.7) * wobble : 0;
+      });
       car.visual.frontPivots.forEach((pv) => { pv.rotation.y = car.steer * 0.46; });
 
       const targetRoll = Math.max(-0.20, Math.min(0.20, -latSpd * 0.017));
@@ -5223,6 +5685,7 @@
 
       car.visual.root.position.set(car.x, car.y, car.z);
       car.visual.root.rotation.y = car.yaw;
+      updateCarDamageVisuals(car, dt);
 
       // Ground shadow disc follows beneath airborne car
       const shadowScale = Math.max(0.55, 1 - car.y * 0.065);
@@ -5263,7 +5726,7 @@
 
               // Ramming impact damage + sparks (camera shake only on big hits!)
               const impact = Math.abs(relNorm);
-              if (impact > 6.5) {
+              if (impact > 7.5) {
                 const aSpd = Math.hypot(a.vx, a.vz);
                 const bSpd = Math.hypot(b.vx, b.vz);
                 const cx = (a.x + b.x) * 0.5;
@@ -5273,14 +5736,14 @@
                     (Math.random() - 0.5) * 10, 2.5 + Math.random() * 4, (Math.random() - 0.5) * 10,
                     0xffd24c, 0.20, 0.22, 16, 0);
                 }
-                const baseDmg = impact * 0.78;
+                const baseDmg = impact * 0.55;
                 if (a.alive && b.alive) {
-                  damageCar(b, baseDmg * (aSpd >= bSpd ? 1.25 : 0.65), a, nx * 4, nz * 4);
-                  damageCar(a, baseDmg * (bSpd >= aSpd ? 1.25 : 0.65), b, -nx * 4, -nz * 4);
+                  damageCar(b, baseDmg * (aSpd >= bSpd ? 1.25 : 0.65), a, nx * 4, nz * 4, cx, cz);
+                  damageCar(a, baseDmg * (bSpd >= aSpd ? 1.25 : 0.65), b, -nx * 4, -nz * 4, cx, cz);
                 }
                 if (a.isPlayer || b.isPlayer) {
                   sfx.playCrash(Math.min(1, impact / 18));
-                  if (impact > 13) cameraShake = Math.min(0.95, cameraShake + (impact - 11) * 0.032);
+                  if (impact > 13.5) cameraShake = Math.min(0.95, cameraShake + (impact - 11.5) * 0.028);
                 }
               }
             }
@@ -5395,11 +5858,11 @@
                 if (p.type === "missile") {
                   spawnExplosion(p.x, p.y, p.z, 1.05);
                   sfx.playExplosion();
-                  damageCar(c, p.dmg, p.owner, Math.sin(p.yaw) * 10, Math.cos(p.yaw) * 10);
+                  damageCar(c, p.dmg, p.owner, Math.sin(p.yaw) * 10, Math.cos(p.yaw) * 10, p.x, p.z);
                 } else {
                   spawnParticle(p.x, p.y, p.z, (Math.random() - 0.5) * 6, 3, (Math.random() - 0.5) * 6,
                     0xffe066, 0.34, 0.18, 12, 0);
-                  damageCar(c, p.dmg, p.owner, 0, 0);
+                  damageCar(c, p.dmg, p.owner, 0, 0, p.x, p.z);
                 }
                 remove = true;
                 break;
@@ -5442,8 +5905,17 @@
           if (!c.alive) continue;
           if (Math.hypot(c.x - p.x, c.z - p.z) < 2.05) {
             if (p.type === "repair") {
-              c.hp = Math.min(c.maxHp, c.hp + 42);
-              if (c.isPlayer) showToast("+42 ARMOR REPAIR!", "#4af27b");
+              c.hp = Math.min(c.maxHp, c.hp + 85);
+              if (c.dmgZones) {
+                const healFactor = 0.45;
+                c.dmgZones.front *= healFactor;
+                c.dmgZones.rear  *= healFactor;
+                c.dmgZones.left  *= healFactor;
+                c.dmgZones.right *= healFactor;
+                if (c.hp >= c.maxHp * 0.94) resetCarDamage(c);
+                else updateCarDamageVisuals(c, 0.016);
+              }
+              if (c.isPlayer) showToast("+85 ARMOR REPAIR!", "#4af27b");
             } else if (p.type === "nitro") {
               c.nitro = Math.min(100, c.nitro + 65);
               if (c.isPlayer) showToast("NITRO REFILLED!", "#32e7ff");
@@ -5602,7 +6074,8 @@
 
     function updateHud() {
       if (!player) return;
-      const hpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
+      const hpRatio = Math.max(0, Math.min(1, player.hp / Math.max(1, player.maxHp)));
+      const hpPct = hpRatio * 100;
       hpFill.style.width = hpPct + "%";
       hpFill.style.background = hpPct > 55
         ? "linear-gradient(90deg, #27ae60, #55e67a)"
@@ -5610,6 +6083,19 @@
           ? "linear-gradient(90deg, #e67e22, #f5c044)"
           : "linear-gradient(90deg, #c0392b, #ff4757)";
       hpVal.textContent = Math.ceil(player.hp);
+
+      if (hpCondEl) {
+        const info = getDamageStageInfo(player.alive ? hpRatio : 0);
+        hpCondEl.textContent = `${info.label} ${Math.round(hpPct)}%`;
+        hpCondEl.style.color = info.color;
+        hpCondEl.classList.toggle("crit", info.crit);
+      }
+      if (player.dmgZones) {
+        ["front", "rear", "left", "right"].forEach((zk) => {
+          const el = dmgZoneEls[zk];
+          if (el) el.setAttribute("fill", zoneColorHex(player.dmgZones[zk] || 0));
+        });
+      }
 
       nitroFill.style.width = Math.round(player.nitro) + "%";
       nitroVal.textContent = Math.round(player.nitro);
@@ -5666,7 +6152,14 @@
         c.barEl.style.display = "block";
         c.barEl.style.left = sx + "px";
         c.barEl.style.top = sy + "px";
-        c.barFill.style.width = Math.max(0, (c.hp / c.maxHp) * 100) + "%";
+        const ePct = Math.max(0, Math.min(100, (c.hp / c.maxHp) * 100));
+        c.barFill.style.width = ePct + "%";
+        c.barFill.style.background = ePct > 55
+          ? "linear-gradient(90deg, #27ae60, #55e67a)"
+          : ePct > 28
+            ? "linear-gradient(90deg, #e67e22, #f5c044)"
+            : "linear-gradient(90deg, #c0392b, #ff4757)";
+        c.barEl.classList.toggle("hit-flash", (c.enemyHitFlash || 0) > 0);
       }
     }
 
@@ -6355,7 +6848,13 @@
                 yaw: +c.yaw.toFixed(3), steer: +c.steer.toFixed(2),
                 hp: +c.hp.toFixed(1), maxHp: c.maxHp,
                 alive: c.alive, missiles: c.missiles,
-                rt: +(c.respawnTimer || 0).toFixed(1)
+                rt: +(c.respawnTimer || 0).toFixed(1),
+                dz: c.dmgZones ? [
+                  +c.dmgZones.front.toFixed(2),
+                  +c.dmgZones.rear.toFixed(2),
+                  +c.dmgZones.left.toFixed(2),
+                  +c.dmgZones.right.toFixed(2)
+                ] : [0, 0, 0, 0]
               })),
               pickups: pickups.map((p) => ({ id: p.id, type: p.type, x: p.x, z: p.z }))
             });
@@ -6483,7 +6982,7 @@
         ramps: ramps.map((r) => ({ x: r.x, z: r.z, width: r.w, length: r.l, height: r.h }))
       },
       player: {
-        max_health: 120,
+        max_health: 360,
         max_speed: 29.0,
         nitro_max_speed: 42.0,
         reverse_speed: 14.0,
@@ -6498,28 +6997,29 @@
         nitro_regen_per_sec: 7.5
       },
       enemy: {
-        max_health: 88,
+        max_health: 260,
         max_speed: 25.5,
         acceleration: 22.0,
         turn_rate: 2.38,
         chase_range: 75.0,
-        fire_range: 38.0,
+        fire_range: 34.0,
         presets: ENEMY_PRESETS.map((p) => ({ name: p.name, color: "#" + p.color.toString(16).padStart(6, "0"), x: p.x, z: p.z }))
       },
       weapons: {
-        machine_gun: { player_damage: 8.0, enemy_damage: 4.2, player_cooldown: 0.105, enemy_cooldown: 0.22, projectile_speed: 76.0 },
-        missile: { damage: 38.0, speed: 46.0, cooldown: 0.45, pickup_ammo: 3, max_ammo: 9 }
+        machine_gun: { player_damage: 4.2, enemy_damage: 1.8, player_cooldown: 0.125, enemy_cooldown: 0.32, projectile_speed: 76.0 },
+        missile: { damage: 48.0, speed: 46.0, cooldown: 0.45, pickup_ammo: 3, max_ammo: 9 }
       },
       damage: {
-        ram_multiplier: 0.78,
-        ram_min_impact: 6.5,
-        barrel_damage: 34.0,
+        ram_multiplier: 0.55,
+        ram_min_impact: 7.5,
+        barrel_damage: 42.0,
         barrel_radius: 10.5,
-        smoke_hp_ratio: 0.65,
-        fire_hp_ratio: 0.35
+        steam_hp_ratio: 0.78,
+        smoke_hp_ratio: 0.55,
+        fire_hp_ratio: 0.26
       },
       pickups: {
-        repair_amount: 42,
+        repair_amount: 85,
         nitro_amount: 65,
         missile_amount: 3,
         respawn_interval: 8.5,
@@ -6934,7 +7434,7 @@ signal health_changed(current: float, maximum: float)
 signal nitro_changed(current: float, maximum: float)
 signal player_wrecked
 
-var max_health: float = 120.0
+var max_health: float = 360.0
 var max_speed: float = 29.0
 var nitro_max_speed: float = 42.0
 var reverse_speed: float = 14.0
@@ -6945,11 +7445,11 @@ var turn_rate: float = 2.38
 var nitro_max: float = 100.0
 var nitro_drain: float = 32.0
 var nitro_regen: float = 7.5
-var mg_damage: float = 8.0
-var mg_cooldown: float = 0.105
+var mg_damage: float = 4.2
+var mg_cooldown: float = 0.125
 var gravity: float = 28.0
 
-var health: float = 120.0
+var health: float = 360.0
 var nitro: float = 100.0
 var missiles: int = 0
 var speed: float = 0.0
@@ -7072,17 +7572,17 @@ func take_damage(amount: float) -> void:
 
 signal enemy_destroyed(enemy_node: Node3D)
 
-var max_health: float = 88.0
+var max_health: float = 260.0
 var max_speed: float = 25.5
 var acceleration: float = 22.0
 var turn_rate: float = 2.38
-var fire_range: float = 38.0
-var mg_damage: float = 4.2
-var mg_cooldown: float = 0.22
+var fire_range: float = 34.0
+var mg_damage: float = 1.8
+var mg_cooldown: float = 0.32
 var arena_half: float = 56.0
 var gravity: float = 28.0
 
-var health: float = 88.0
+var health: float = 260.0
 var speed: float = 0.0
 var fire_timer: float = 0.4
 var target: Node3D
