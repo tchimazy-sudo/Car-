@@ -2,7 +2,9 @@ package com.example
 
 import android.annotation.SuppressLint
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
+import android.util.Base64
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -13,9 +15,12 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +66,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.ui.theme.MyApplicationTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val GAME_ASSET_URL = "file:///android_asset/index.html"
 
@@ -95,20 +105,55 @@ class MainActivity : ComponentActivity() {
 
 private class GameBridge(
     private val onEngineError: (String) -> Unit,
+    private val onSaveZip: (filename: String, base64Data: String) -> Unit,
 ) {
     @JavascriptInterface
     fun onLoadError(message: String) {
         onEngineError(message)
+    }
+
+    @JavascriptInterface
+    fun saveZipBase64(filename: String, base64Data: String) {
+        onSaveZip(filename, base64Data)
     }
 }
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun ArenaHostScreen() {
+    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var loadError by remember { mutableStateOf<String?>(null) }
     var reloadToken by remember { mutableIntStateOf(0) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
+    var pendingZipBytes by remember { mutableStateOf<ByteArray?>(null) }
+
+    val saveZipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri: Uri? ->
+        val bytes = pendingZipBytes
+        pendingZipBytes = null
+        val wv = webViewRef
+        if (uri == null || bytes == null) {
+            wv?.post {
+                wv.evaluateJavascript("window.onGodotZipSaved && window.onGodotZipSaved('Save cancelled.');", null)
+            }
+            return@rememberLauncherForActivityResult
+        }
+        CoroutineScope(Dispatchers.IO).launch {
+            val savedOk = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(bytes)
+                    out.flush()
+                } ?: error("Cannot open output stream")
+            }.isSuccess
+            withContext(Dispatchers.Main) {
+                val msg = if (savedOk) "Saved GarageDeathArena_Godot.zip!" else "Failed to save zip file."
+                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                wv?.evaluateJavascript("window.onGodotZipSaved && window.onGodotZipSaved('$msg');", null)
+            }
+        }
+    }
 
     DisposableEffect(lifecycleOwner, webViewRef) {
         val observer = LifecycleEventObserver { _, event ->
@@ -181,9 +226,27 @@ private fun ArenaHostScreen() {
                     }
 
                     addJavascriptInterface(
-                        GameBridge { msg ->
-                            post { loadError = msg }
-                        },
+                        GameBridge(
+                            onEngineError = { msg -> post { loadError = msg } },
+                            onSaveZip = { rawName, base64Data ->
+                                val safeName = rawName
+                                    .replace(Regex("[^A-Za-z0-9._-]"), "_")
+                                    .ifBlank { "GarageDeathArena_Godot.zip" }
+                                post {
+                                    runCatching { Base64.decode(base64Data, Base64.DEFAULT) }
+                                        .onSuccess { bytes ->
+                                            pendingZipBytes = bytes
+                                            saveZipLauncher.launch(safeName)
+                                        }
+                                        .onFailure {
+                                            evaluateJavascript(
+                                                "window.onGodotZipSaved && window.onGodotZipSaved('Export decode failed.');",
+                                                null,
+                                            )
+                                        }
+                                }
+                            },
+                        ),
                         "AndroidBridge",
                     )
 

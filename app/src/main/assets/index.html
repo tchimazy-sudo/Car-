@@ -695,6 +695,147 @@
       bottom: calc(96px + var(--sab));
     }
   }
+
+  /* Godot Export UI */
+  .menu-btn-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .secondary-btn {
+    border: 2px solid rgba(71, 180, 255, 0.72);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(35, 92, 138, 0.92) 0%, rgba(20, 56, 86, 0.96) 100%);
+    color: #eaf7ff;
+    font-family: "Impact", "Arial Narrow", system-ui, sans-serif;
+    font-size: 19px;
+    letter-spacing: 1.4px;
+    padding: 12px 22px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #0d2b44, 0 10px 22px rgba(45, 145, 225, 0.32);
+    transition: transform 0.08s, box-shadow 0.08s, opacity 0.15s;
+  }
+
+  .secondary-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #0d2b44, 0 5px 12px rgba(45, 145, 225, 0.3);
+  }
+
+  .secondary-btn:disabled,
+  .primary-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+
+  #export-screen {
+    display: none;
+    z-index: 25;
+  }
+
+  .export-card {
+    max-width: 660px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 18px;
+  }
+
+  .export-list {
+    flex: 1;
+    min-height: 120px;
+    max-height: 46vh;
+    overflow-y: auto;
+    margin: 8px 0 10px 0;
+    padding: 6px;
+    border-radius: 8px;
+    background: rgba(8, 7, 6, 0.78);
+    border: 1px solid rgba(255, 180, 110, 0.25);
+    text-align: left;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .exp-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 7px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 11px;
+  }
+
+  .exp-row:last-child {
+    border-bottom: none;
+  }
+
+  .exp-badge {
+    min-width: 40px;
+    text-align: center;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #14110e;
+  }
+
+  .exp-badge.glb  { background: #ff9c3b; }
+  .exp-badge.png  { background: #32e7ff; }
+  .exp-badge.wav  { background: #55e67a; }
+  .exp-badge.json { background: #ffd32a; }
+  .exp-badge.gd   { background: #74b9ff; }
+  .exp-badge.txt  { background: #d6ccc2; }
+
+  .exp-path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    color: #fff2da;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .exp-desc {
+    color: var(--muted);
+    font-size: 10px;
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .exp-progress-wrap {
+    display: none;
+    margin-bottom: 10px;
+  }
+
+  .exp-progress-bar {
+    height: 8px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+
+  .exp-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff6b1a, #32e7ff);
+    transition: width 0.12s ease-out;
+  }
+
+  .exp-status {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 11px;
+    color: #ffe2b0;
+    min-height: 15px;
+  }
+
+  @media (max-width: 640px) {
+    .exp-row { flex-wrap: wrap; gap: 4px; }
+    .exp-desc { margin-left: 48px; text-align: left; width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -784,7 +925,28 @@
       </div>
     </div>
 
-    <button id="btn-play" class="primary-btn" type="button">PLAY</button>
+    <div class="menu-btn-row">
+      <button id="btn-play" class="primary-btn" type="button">PLAY</button>
+      <button id="btn-export-open" class="secondary-btn" type="button">EXPORT FOR GODOT</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export Files Panel -->
+<div id="export-screen" class="overlay">
+  <div class="card export-card">
+    <div class="title-tag" style="background:#3898e6;color:#fff;">GODOT 4 ASSET PACK</div>
+    <h1 class="game-title" style="font-size:clamp(22px,4vw,32px);margin-bottom:4px;">EXPORT FILES</h1>
+    <p id="export-subtitle" class="subtitle" style="margin-bottom:4px;">GarageDeathArena_Godot.zip — 25 files ready for Godot 4</p>
+    <div id="export-file-list" class="export-list"></div>
+    <div id="export-progress-wrap" class="exp-progress-wrap">
+      <div class="exp-progress-bar"><div id="export-progress-fill" class="exp-progress-fill"></div></div>
+      <div id="export-status" class="exp-status">Ready</div>
+    </div>
+    <div class="menu-btn-row">
+      <button id="btn-export-download" class="primary-btn" type="button" style="font-size:19px;padding:10px 28px;">DOWNLOAD ZIP</button>
+      <button id="btn-export-close" class="secondary-btn" type="button" style="font-size:16px;padding:10px 20px;">CLOSE</button>
+    </div>
   </div>
 </div>
 
@@ -2002,19 +2164,22 @@
       const rimMat = new THREE.MeshStandardMaterial({ color: isPlayer ? 0xff9f33 : 0x9aa0a6, roughness: 0.35, metalness: 0.7 });
 
       const wheelCoords = [
-        { x: -1.26, z:  1.45, front: true },
-        { x:  1.26, z:  1.45, front: true },
-        { x: -1.26, z: -1.48, front: false },
-        { x:  1.26, z: -1.48, front: false }
+        { name: "Wheel_FL", x: -1.26, z:  1.45, front: true },
+        { name: "Wheel_FR", x:  1.26, z:  1.45, front: true },
+        { name: "Wheel_RL", x: -1.26, z: -1.48, front: false },
+        { name: "Wheel_RR", x:  1.26, z: -1.48, front: false }
       ];
       const frontPivots = [];
       const wheelMeshes = [];
       wheelCoords.forEach((wc) => {
         const pivot = new THREE.Group();
+        pivot.name = wc.name;
         pivot.position.set(wc.x, 0.54, wc.z);
         const w = new THREE.Mesh(wheelGeo, tireMat);
+        w.name = wc.name + "_Mesh";
         w.castShadow = true;
         const rim = new THREE.Mesh(rimGeo, rimMat);
+        rim.name = wc.name + "_Rim";
         w.add(rim);
         pivot.add(w);
         root.add(pivot);
@@ -3282,6 +3447,961 @@
 
       renderer.render(scene, camera);
     }
+
+    // ============================================================
+    // GODOT 4 EXPORT PIPELINE (JSZip + THREE.GLTFExporter + WAV + PNG)
+    // ============================================================
+    const ZIP_ROOT = "GarageDeathArena_Godot";
+    const EXPORT_FILES = [
+      { path: "README.txt",                    type: "txt",  desc: "Step-by-step Godot 4 import guide" },
+      { path: "MANIFEST.txt",                  type: "txt",  desc: "Complete file list & Godot destinations" },
+      { path: "models/player_car.glb",         type: "glb",  desc: "Player muscle car (Wheel_FL/FR/RL/RR)" },
+      { path: "models/enemy_car_1.glb",        type: "glb",  desc: "IRON JAW crimson enemy car (4 wheels)" },
+      { path: "models/enemy_car_2.glb",        type: "glb",  desc: "RUST FANG lime enemy car (4 wheels)" },
+      { path: "models/wrecked_car.glb",        type: "glb",  desc: "Damaged wrecked car arena obstacle" },
+      { path: "models/tire_stack.glb",         type: "glb",  desc: "Stacked old garage tires obstacle" },
+      { path: "models/barrel.glb",             type: "glb",  desc: "Red explosive hazard barrel" },
+      { path: "models/cone.glb",               type: "glb",  desc: "Orange traffic cone prop" },
+      { path: "models/ramp.glb",               type: "glb",  desc: "Steel launch ramp with chevrons" },
+      { path: "models/garage_wall.glb",        type: "glb",  desc: "Broken garage perimeter wall segment" },
+      { path: "models/toolbox.glb",            type: "glb",  desc: "Red mechanic rolling toolbox prop" },
+      { path: "textures/dirt_ground.png",      type: "png",  desc: "512x512 dirt & gravel ground texture" },
+      { path: "textures/oil_stain.png",        type: "png",  desc: "512x512 dark oil slick decal (alpha)" },
+      { path: "textures/paint_splash_red.png", type: "png",  desc: "512x512 red paint splash decal (alpha)" },
+      { path: "textures/paint_splash_blue.png",type: "png",  desc: "512x512 blue paint splash decal (alpha)" },
+      { path: "sounds/engine.wav",             type: "wav",  desc: "Loopable V8 engine rumble (PCM WAV)" },
+      { path: "sounds/gun_shot.wav",           type: "wav",  desc: "Machine gun shot SFX (PCM WAV)" },
+      { path: "sounds/explosion.wav",          type: "wav",  desc: "Car/barrel explosion SFX (PCM WAV)" },
+      { path: "sounds/crash.wav",              type: "wav",  desc: "Metal impact crash SFX (PCM WAV)" },
+      { path: "sounds/pickup.wav",             type: "wav",  desc: "Pickup collect chime SFX (PCM WAV)" },
+      { path: "data/game_data.json",           type: "json", desc: "Speed, HP, damage & arena config" },
+      { path: "scripts_godot/player_car.gd",   type: "gd",   desc: "Godot 4 player driving & combat script" },
+      { path: "scripts_godot/enemy_ai.gd",     type: "gd",   desc: "Godot 4 enemy chase/ram/shoot AI" },
+      { path: "scripts_godot/game_manager.gd", type: "gd",   desc: "Godot 4 match flow & win/lose manager" }
+    ];
+
+    const GAME_DATA_EXPORT = {
+      game_title: "GARAGE DEATH ARENA",
+      version: "1.0",
+      godot_target: "4.x",
+      forward_axis: "-Z",
+      arena: {
+        half_size: ARENA_HALF,
+        full_size: ARENA_HALF * 2,
+        wall_height: WALL_HEIGHT,
+        gravity: GRAVITY,
+        enemy_count: ENEMY_PRESETS.length,
+        oil_slicks: oilSlicks.map((o) => ({ x: o.x, z: o.z, radius: o.r })),
+        ramps: ramps.map((r) => ({ x: r.x, z: r.z, width: r.w, length: r.l, height: r.h }))
+      },
+      player: {
+        max_health: 120,
+        max_speed: 29.0,
+        nitro_max_speed: 42.0,
+        reverse_speed: 14.0,
+        acceleration: 27.0,
+        nitro_acceleration: 44.0,
+        brake_deceleration: 36.0,
+        turn_rate: 2.38,
+        drift_grip: 0.055,
+        oil_grip: 0.88,
+        nitro_max: 100.0,
+        nitro_drain_per_sec: 32.0,
+        nitro_regen_per_sec: 7.5
+      },
+      enemy: {
+        max_health: 88,
+        max_speed: 25.5,
+        acceleration: 22.0,
+        turn_rate: 2.38,
+        chase_range: 75.0,
+        fire_range: 38.0,
+        presets: ENEMY_PRESETS.map((p) => ({ name: p.name, color: "#" + p.color.toString(16).padStart(6, "0"), x: p.x, z: p.z }))
+      },
+      weapons: {
+        machine_gun: { player_damage: 8.0, enemy_damage: 4.2, player_cooldown: 0.105, enemy_cooldown: 0.22, projectile_speed: 76.0 },
+        missile: { damage: 38.0, speed: 46.0, cooldown: 0.45, pickup_ammo: 3, max_ammo: 9 }
+      },
+      damage: {
+        ram_multiplier: 0.78,
+        ram_min_impact: 6.5,
+        barrel_damage: 34.0,
+        barrel_radius: 10.5,
+        smoke_hp_ratio: 0.65,
+        fire_hp_ratio: 0.35
+      },
+      pickups: {
+        repair_amount: 42,
+        nitro_amount: 65,
+        missile_amount: 3,
+        respawn_interval: 8.5,
+        max_active: 6
+      }
+    };
+
+    // Populate on-screen Export Files panel
+    const exportScreen = document.getElementById("export-screen");
+    const exportListEl = document.getElementById("export-file-list");
+    const exportProgressWrap = document.getElementById("export-progress-wrap");
+    const exportProgressFill = document.getElementById("export-progress-fill");
+    const exportStatusEl = document.getElementById("export-status");
+    const btnExportOpen = document.getElementById("btn-export-open");
+    const btnExportClose = document.getElementById("btn-export-close");
+    const btnExportDownload = document.getElementById("btn-export-download");
+    document.getElementById("export-subtitle").textContent =
+      `GarageDeathArena_Godot.zip — ${EXPORT_FILES.length} files ready for Godot 4`;
+
+    EXPORT_FILES.forEach((f) => {
+      const row = document.createElement("div");
+      row.className = "exp-row";
+      row.innerHTML =
+        `<span class="exp-badge ${f.type}">${f.type.toUpperCase()}</span>` +
+        `<span class="exp-path">${f.path}</span>` +
+        `<span class="exp-desc">${f.desc}</span>`;
+      exportListEl.appendChild(row);
+    });
+
+    function setExportProgress(pct, msg) {
+      exportProgressWrap.style.display = "block";
+      exportProgressFill.style.width = Math.round(pct) + "%";
+      exportStatusEl.textContent = msg;
+    }
+
+    function loadScriptAny(urls, testFn) {
+      return new Promise((resolve, reject) => {
+        if (testFn()) { resolve(); return; }
+        let idx = 0;
+        function next() {
+          if (idx >= urls.length) { reject(new Error("Could not load " + urls[0])); return; }
+          const s = document.createElement("script");
+          s.src = urls[idx++];
+          s.async = true;
+          s.onload = () => (testFn() ? resolve() : next());
+          s.onerror = next;
+          document.head.appendChild(s);
+        }
+        next();
+      });
+    }
+
+    function ensureExportLibs() {
+      return Promise.all([
+        loadScriptAny([
+          "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js",
+          "https://unpkg.com/three@0.128.0/examples/js/exporters/GLTFExporter.js"
+        ], () => !!(window.THREE && window.THREE.GLTFExporter)),
+        loadScriptAny([
+          "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",
+          "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
+          "https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"
+        ], () => !!window.JSZip)
+      ]);
+    }
+
+    // Exportable standalone 3D models (cars face -Z for Godot 4 forward convention)
+    function buildExportCar(bodyColor, trimColor, isPlayer) {
+      const root = new THREE.Group();
+      root.name = isPlayer ? "PlayerCar" : "EnemyCar";
+
+      const body = new THREE.Group();
+      body.name = "Body";
+      // Rotate body 180 deg so front spiked bumper points along -Z (Godot forward)
+      body.rotation.y = Math.PI;
+      root.add(body);
+
+      const paintMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.45, metalness: 0.42 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.65, metalness: 0.55 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xbec6cc, roughness: 0.28, metalness: 0.82 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x16202a, roughness: 0.18, metalness: 0.7 });
+
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.72, 4.75), paintMat);
+      chassis.name = "Chassis"; chassis.position.set(0, 0.78, 0); body.add(chassis);
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.24, 1.85), paintMat);
+      hood.name = "Hood"; hood.position.set(0, 1.18, 1.2); hood.rotation.x = 0.08; body.add(hood);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.28, 4.6), trimMat);
+      stripe.name = "RacingStripe"; stripe.position.set(0, 1.17, 0); body.add(stripe);
+      const scoop = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.36, 0.82), chromeMat);
+      scoop.name = "Supercharger"; scoop.position.set(0, 1.4, 1.32); body.add(scoop);
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.72, 2.05), paintMat);
+      cabin.name = "Cabin"; cabin.position.set(0, 1.45, -0.45); body.add(cabin);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.48, 2.12), glassMat);
+      win.name = "Windshield"; win.position.set(0, 1.45, -0.45); body.add(win);
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 0.5), trimMat);
+      wing.name = "Spoiler"; wing.position.set(0, 1.45, -2.2); wing.rotation.x = -0.18; body.add(wing);
+
+      const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.48, 0.45), chromeMat);
+      bumper.name = "FrontBumper"; bumper.position.set(0, 0.72, 2.48); body.add(bumper);
+      [-0.95, -0.32, 0.32, 0.95].forEach((sx, idx) => {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.68, 5), chromeMat);
+        spike.name = "Spike_" + idx; spike.rotation.x = Math.PI / 2; spike.position.set(sx, 0.72, 2.95);
+        body.add(spike);
+      });
+
+      const hlMat = new THREE.MeshStandardMaterial({ color: isPlayer ? 0xfff3c4 : 0xffaa66, emissive: isPlayer ? 0xffd366 : 0xff6622, emissiveIntensity: 0.6 });
+      const tlMat = new THREE.MeshStandardMaterial({ color: 0xcc1818, emissive: 0x881111, emissiveIntensity: 0.5 });
+      [-0.78, 0.78].forEach((hx, i) => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.22, 0.1), hlMat);
+        hl.name = "Headlight_" + i; hl.position.set(hx, 0.92, 2.4); body.add(hl);
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.1), tlMat);
+        tl.name = "Taillight_" + i; tl.position.set(hx, 0.94, -2.4); body.add(tl);
+      });
+
+      // Roof machine gun turret
+      const turret = new THREE.Group();
+      turret.name = "GunTurret"; turret.position.set(0, 1.92, -0.35);
+      turret.add(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.22, 0.7), trimMat));
+      [-0.22, 0.22].forEach((bx, i) => {
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 1.55, 6), chromeMat);
+        barrel.name = "GunBarrel_" + i; barrel.rotation.x = Math.PI / 2; barrel.position.set(bx, 0.05, 0.78);
+        turret.add(barrel);
+      });
+      body.add(turret);
+
+      // 4 SEPARATE NAMED WHEEL OBJECTS (Godot forward = -Z, Left = -X, Right = +X)
+      const wheelGeo = new THREE.CylinderGeometry(0.54, 0.54, 0.48, 12);
+      wheelGeo.rotateZ(Math.PI / 2);
+      const rimGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.52, 6);
+      rimGeo.rotateZ(Math.PI / 2);
+      const rimMat = new THREE.MeshStandardMaterial({ color: isPlayer ? 0xff9f33 : 0x9aa0a6, roughness: 0.35, metalness: 0.7 });
+      const wMat = new THREE.MeshStandardMaterial({ color: 0x202022, roughness: 0.92, metalness: 0.08 });
+
+      [
+        { name: "Wheel_FL", x: -1.26, z: -1.45 },
+        { name: "Wheel_FR", x:  1.26, z: -1.45 },
+        { name: "Wheel_RL", x: -1.26, z:  1.48 },
+        { name: "Wheel_RR", x:  1.26, z:  1.48 }
+      ].forEach((wc) => {
+        const wg = new THREE.Group();
+        wg.name = wc.name;
+        wg.position.set(wc.x, 0.54, wc.z);
+        const tire = new THREE.Mesh(wheelGeo, wMat);
+        tire.name = wc.name + "_Tire";
+        const rim = new THREE.Mesh(rimGeo, rimMat);
+        rim.name = wc.name + "_Rim";
+        wg.add(tire, rim);
+        root.add(wg);
+      });
+
+      return root;
+    }
+
+    function buildExportProp(kind) {
+      const g = new THREE.Group();
+      if (kind === "wrecked_car") {
+        g.name = "WreckedCar";
+        const mat = new THREE.MeshStandardMaterial({ color: 0x5c3c2e, roughness: 0.92, metalness: 0.35 });
+        const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.05, 5.1), mat);
+        b.position.y = 0.75; g.add(b);
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.85, 2.35), mat);
+        cab.position.set(0, 1.65, -0.25); cab.rotation.x = 0.06; g.add(cab);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.55, 2.42),
+          new THREE.MeshStandardMaterial({ color: 0x1a1a1d, roughness: 0.3 }));
+        win.position.set(0, 1.62, -0.25); g.add(win);
+        const wg = new THREE.CylinderGeometry(0.45, 0.45, 0.4, 8); wg.rotateZ(Math.PI / 2);
+        [[-1.25, 1.5], [1.25, 1.5], [-1.25, -1.5]].forEach(([wx, wz]) => {
+          const w = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: 0x202022, roughness: 0.92 }));
+          w.position.set(wx, 0.42, wz); g.add(w);
+        });
+      } else if (kind === "tire_stack") {
+        g.name = "TireStack";
+        const tGeo = new THREE.TorusGeometry(0.95, 0.42, 6, 12);
+        const tMat = new THREE.MeshStandardMaterial({ color: 0x202022, roughness: 0.92 });
+        for (let i = 0; i < 3; i++) {
+          const t = new THREE.Mesh(tGeo, tMat);
+          t.rotation.x = Math.PI / 2;
+          t.position.set((i % 2 === 0 ? 0.05 : -0.05), 0.42 + i * 0.78, 0);
+          g.add(t);
+        }
+      } else if (kind === "barrel") {
+        g.name = "ExplosiveBarrel";
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.45, 10),
+          new THREE.MeshStandardMaterial({ color: 0xc92a2a, roughness: 0.48, metalness: 0.35 }));
+        b.position.y = 0.725; g.add(b);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.57, 0.26, 10),
+          new THREE.MeshStandardMaterial({ color: 0xffd32a, roughness: 0.4 }));
+        band.position.y = 0.725; g.add(band);
+      } else if (kind === "cone") {
+        g.name = "TrafficCone";
+        const c = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.05, 8),
+          new THREE.MeshStandardMaterial({ color: 0xff6200, roughness: 0.55 }));
+        c.position.y = 0.525; g.add(c);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.1, 0.85),
+          new THREE.MeshStandardMaterial({ color: 0x232325, roughness: 0.8 }));
+        base.position.y = 0.05; g.add(base);
+      } else if (kind === "ramp") {
+        g.name = "LaunchRamp";
+        const w = 6.2, l = 9.5, h = 2.6;
+        const shape = new THREE.Shape();
+        shape.moveTo(0, 0); shape.lineTo(l, 0); shape.lineTo(l, h); shape.closePath();
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: w, bevelEnabled: false });
+        geo.center();
+        const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x454a4f, roughness: 0.6, metalness: 0.6 }));
+        m.rotation.y = -Math.PI / 2; m.position.y = h / 2; g.add(m);
+        const slopeLen = Math.hypot(l, h);
+        const rMat = new THREE.MeshStandardMaterial({ color: 0xf5a623, roughness: 0.5 });
+        [-w / 2 + 0.16, w / 2 - 0.16].forEach((rx) => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.45, slopeLen), rMat);
+          rail.position.set(rx, h / 2 + 0.25, 0);
+          rail.rotation.x = -Math.atan2(h, l);
+          g.add(rail);
+        });
+      } else if (kind === "garage_wall") {
+        g.name = "GarageWall";
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(16, 10, 2.4),
+          new THREE.MeshStandardMaterial({ color: 0x524c44, roughness: 0.88, metalness: 0.2 }));
+        wall.position.y = 5; g.add(wall);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(16.05, 1.3, 2.48),
+          new THREE.MeshStandardMaterial({ color: 0xe09f24, roughness: 0.6 }));
+        stripe.position.y = 1.1; g.add(stripe);
+        [-6.5, 6.5].forEach((px) => {
+          const p = new THREE.Mesh(new THREE.BoxGeometry(1.8, 12.2, 3.2),
+            new THREE.MeshStandardMaterial({ color: 0x6b3a24, roughness: 0.85, metalness: 0.35 }));
+          p.position.set(px, 6.1, 0); g.add(p);
+        });
+      } else if (kind === "toolbox") {
+        g.name = "MechanicToolbox";
+        const chest = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 1.3),
+          new THREE.MeshStandardMaterial({ color: 0xb02e26, roughness: 0.45, metalness: 0.4 }));
+        chest.position.y = 1.1; g.add(chest);
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.14),
+          new THREE.MeshStandardMaterial({ color: 0xbec6cc, roughness: 0.3, metalness: 0.8 }));
+        handle.position.set(0, 1.8, 0.72); g.add(handle);
+      }
+      return g;
+    }
+
+    function exportGLB(object3D) {
+      return new Promise((resolve, reject) => {
+        const exporter = new THREE.GLTFExporter();
+        exporter.parse(object3D, (result) => {
+          resolve(result instanceof ArrayBuffer ? result : new TextEncoder().encode(JSON.stringify(result)));
+        }, { binary: true });
+      });
+    }
+
+    // 512x512 procedural PNG generators
+    function canvasToPngBlob(canvasEl) {
+      return new Promise((resolve) => canvasEl.toBlob((b) => resolve(b), "image/png"));
+    }
+
+    function genDirtTexture512() {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#5c4936"; ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 240; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? "rgba(68,52,36,0.28)" : "rgba(118,94,68,0.22)";
+        ctx.beginPath(); ctx.arc(Math.random() * 512, Math.random() * 512, 8 + Math.random() * 34, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = 0; i < 2200; i++) {
+        ctx.fillStyle = Math.random() > 0.4 ? "rgba(38,30,22,0.38)" : "rgba(155,130,98,0.30)";
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 1.8, 1.8);
+      }
+      ctx.strokeStyle = "rgba(28,22,16,0.25)"; ctx.lineWidth = 5;
+      for (let i = 0; i < 8; i++) {
+        const a0 = Math.random() * Math.PI * 2;
+        ctx.beginPath(); ctx.arc(Math.random() * 512, Math.random() * 512, 35 + Math.random() * 55, a0, a0 + 1.2); ctx.stroke();
+      }
+      return canvasToPngBlob(c);
+    }
+
+    function genOilTexture512() {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, 512, 512);
+      const grad = ctx.createRadialGradient(256, 256, 18, 256, 256, 210);
+      grad.addColorStop(0, "rgba(8,8,10,0.96)");
+      grad.addColorStop(0.58, "rgba(22,26,34,0.88)");
+      grad.addColorStop(0.8, "rgba(42,58,64,0.42)");
+      grad.addColorStop(1, "rgba(10,10,12,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      for (let i = 0; i <= 32; i++) {
+        const a = (i / 32) * Math.PI * 2;
+        const r = 155 + Math.sin(a * 5) * 24 + Math.cos(a * 3) * 18;
+        const x = 256 + Math.cos(a) * r, y = 256 + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.fill();
+      // Subtle iridescent glint
+      ctx.strokeStyle = "rgba(85,175,180,0.28)"; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(240, 240, 95, -0.6, 1.1); ctx.stroke();
+      return canvasToPngBlob(c);
+    }
+
+    function genPaintSplash512(colorRgb) {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, 512, 512);
+      ctx.fillStyle = `rgba(${colorRgb}, 0.92)`;
+      // Main splatter blob
+      ctx.beginPath(); ctx.arc(256, 256, 92, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 36; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = 55 + Math.random() * 145;
+        const r = 8 + Math.random() * 34;
+        ctx.fillStyle = `rgba(${colorRgb}, ${0.72 + Math.random() * 0.25})`;
+        ctx.beginPath(); ctx.arc(256 + Math.cos(a) * d, 256 + Math.sin(a) * d, r, 0, Math.PI * 2); ctx.fill();
+      }
+      return canvasToPngBlob(c);
+    }
+
+    // Real 16-bit PCM mono WAV generator using OfflineAudioContext
+    function audioBufferToWav(buffer) {
+      const numCh = 1;
+      const sr = buffer.sampleRate;
+      const data = buffer.getChannelData(0);
+      const byteLen = data.length * 2;
+      const ab = new ArrayBuffer(44 + byteLen);
+      const view = new DataView(ab);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, "RIFF"); view.setUint32(4, 36 + byteLen, true); writeStr(8, "WAVE");
+      writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, numCh, true); view.setUint32(24, sr, true);
+      view.setUint32(28, sr * numCh * 2, true); view.setUint16(32, numCh * 2, true); view.setUint16(34, 16, true);
+      writeStr(36, "data"); view.setUint32(40, byteLen, true);
+      let pos = 44;
+      for (let i = 0; i < data.length; i++) {
+        const s = Math.max(-1, Math.min(1, data[i]));
+        view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        pos += 2;
+      }
+      return ab;
+    }
+
+    async function renderWavSound(kind) {
+      const sr = 22050;
+      const dur = kind === "engine" ? 2.0 : kind === "explosion" ? 1.15 : kind === "crash" ? 0.42 : kind === "pickup" ? 0.36 : 0.18;
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const ctx = new OAC(1, Math.floor(sr * dur), sr);
+
+      const mkNoise = () => {
+        const b = ctx.createBuffer(1, Math.floor(sr * dur), sr);
+        const d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const s = ctx.createBufferSource(); s.buffer = b; return s;
+      };
+
+      if (kind === "engine") {
+        const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 260; f.Q.value = 2.4;
+        const g = ctx.createGain(); g.gain.value = 0.38;
+        const o1 = ctx.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = 62;
+        const o2 = ctx.createOscillator(); o2.type = "triangle"; o2.frequency.value = 124;
+        o1.connect(f); o2.connect(f); f.connect(g); g.connect(ctx.destination);
+        o1.start(0); o2.start(0);
+      } else if (kind === "gun_shot") {
+        const n = mkNoise();
+        const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1250;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.65, 0); g.gain.exponentialRampToValueAtTime(0.001, dur);
+        n.connect(f); f.connect(g); g.connect(ctx.destination); n.start(0);
+      } else if (kind === "explosion") {
+        const n = mkNoise();
+        const f = ctx.createBiquadFilter(); f.type = "lowpass";
+        f.frequency.setValueAtTime(920, 0); f.frequency.exponentialRampToValueAtTime(95, dur);
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.85, 0); g.gain.exponentialRampToValueAtTime(0.001, dur);
+        n.connect(f); f.connect(g); g.connect(ctx.destination); n.start(0);
+        const sub = ctx.createOscillator(); sub.type = "sine";
+        sub.frequency.setValueAtTime(115, 0); sub.frequency.exponentialRampToValueAtTime(24, 0.7);
+        const sg = ctx.createGain(); sg.gain.setValueAtTime(0.7, 0); sg.gain.exponentialRampToValueAtTime(0.001, 0.75);
+        sub.connect(sg); sg.connect(ctx.destination); sub.start(0);
+      } else if (kind === "crash") {
+        const n = mkNoise();
+        const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 720;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.7, 0); g.gain.exponentialRampToValueAtTime(0.001, dur);
+        n.connect(f); f.connect(g); g.connect(ctx.destination); n.start(0);
+        const o = ctx.createOscillator(); o.type = "square";
+        o.frequency.setValueAtTime(150, 0); o.frequency.exponentialRampToValueAtTime(42, 0.25);
+        const og = ctx.createGain(); og.gain.setValueAtTime(0.35, 0); og.gain.exponentialRampToValueAtTime(0.001, 0.26);
+        o.connect(og); og.connect(ctx.destination); o.start(0);
+      } else if (kind === "pickup") {
+        [520, 780].forEach((freq, i) => {
+          const o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = freq;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, i * 0.09);
+          g.gain.linearRampToValueAtTime(0.45, i * 0.09 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, i * 0.09 + 0.24);
+          o.connect(g); g.connect(ctx.destination); o.start(i * 0.09);
+        });
+      }
+      const rendered = await ctx.startRendering();
+      return audioBufferToWav(rendered);
+    }
+
+    // Working Godot 4 GDScript starter files matching game_data.json
+    const GD_PLAYER = `extends CharacterBody3D
+## Garage Death Arena — Player Car (Godot 4.x)
+## Attach to a CharacterBody3D whose child is models/player_car.glb.
+## Wheel nodes (Wheel_FL, Wheel_FR, Wheel_RL, Wheel_RR) face -Z forward.
+
+signal health_changed(current: float, maximum: float)
+signal nitro_changed(current: float, maximum: float)
+signal player_wrecked
+
+var max_health: float = 120.0
+var max_speed: float = 29.0
+var nitro_max_speed: float = 42.0
+var reverse_speed: float = 14.0
+var acceleration: float = 27.0
+var nitro_acceleration: float = 44.0
+var brake_deceleration: float = 36.0
+var turn_rate: float = 2.38
+var nitro_max: float = 100.0
+var nitro_drain: float = 32.0
+var nitro_regen: float = 7.5
+var mg_damage: float = 8.0
+var mg_cooldown: float = 0.105
+var gravity: float = 28.0
+
+var health: float = 120.0
+var nitro: float = 100.0
+var missiles: int = 0
+var speed: float = 0.0
+var steer_angle: float = 0.0
+var fire_timer: float = 0.0
+
+var wheel_fl: Node3D
+var wheel_fr: Node3D
+var wheel_rl: Node3D
+var wheel_rr: Node3D
+
+@onready var engine_sfx: AudioStreamPlayer3D = get_node_or_null("EngineSfx")
+
+func _ready() -> void:
+\t_load_data()
+\thealth = max_health
+\tnitro = nitro_max
+\twheel_fl = find_child("Wheel_FL", true, false)
+\twheel_fr = find_child("Wheel_FR", true, false)
+\twheel_rl = find_child("Wheel_RL", true, false)
+\twheel_rr = find_child("Wheel_RR", true, false)
+
+func _load_data() -> void:
+\tif not FileAccess.file_exists("res://data/game_data.json"):
+\t\treturn
+\tvar d = JSON.parse_string(FileAccess.get_file_as_string("res://data/game_data.json"))
+\tif typeof(d) != TYPE_DICTIONARY:
+\t\treturn
+\tvar p: Dictionary = d.get("player", {})
+\tmax_health = p.get("max_health", max_health)
+\tmax_speed = p.get("max_speed", max_speed)
+\tnitro_max_speed = p.get("nitro_max_speed", nitro_max_speed)
+\treverse_speed = p.get("reverse_speed", reverse_speed)
+\tacceleration = p.get("acceleration", acceleration)
+\tnitro_acceleration = p.get("nitro_acceleration", nitro_acceleration)
+\tbrake_deceleration = p.get("brake_deceleration", brake_deceleration)
+\tturn_rate = p.get("turn_rate", turn_rate)
+\tnitro_max = p.get("nitro_max", nitro_max)
+\tnitro_drain = p.get("nitro_drain_per_sec", nitro_drain)
+\tnitro_regen = p.get("nitro_regen_per_sec", nitro_regen)
+\tgravity = d.get("arena", {}).get("gravity", gravity)
+\tvar mg: Dictionary = d.get("weapons", {}).get("machine_gun", {})
+\tmg_damage = mg.get("player_damage", mg_damage)
+\tmg_cooldown = mg.get("player_cooldown", mg_cooldown)
+
+func _physics_process(delta: float) -> void:
+\tif health <= 0.0:
+\t\treturn
+\tvar throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
+\tvar steer := Input.get_action_strength("steer_left") - Input.get_action_strength("steer_right")
+\tvar using_nitro := Input.is_action_pressed("nitro") and nitro > 1.0 and throttle >= 0.0
+
+\tif using_nitro:
+\t\tnitro = max(0.0, nitro - nitro_drain * delta)
+\telse:
+\t\tnitro = min(nitro_max, nitro + nitro_regen * delta)
+\tnitro_changed.emit(nitro, nitro_max)
+
+\tvar top_spd := nitro_max_speed if using_nitro else max_speed
+\tvar accel := nitro_acceleration if using_nitro else acceleration
+\tif throttle > 0.0:
+\t\tspeed += accel * throttle * delta
+\telif throttle < 0.0:
+\t\tspeed += (brake_deceleration if speed > 1.0 else 19.0) * throttle * delta
+\telse:
+\t\tspeed = move_toward(speed, 0.0, 10.0 * delta)
+\tspeed = clamp(speed, -reverse_speed, top_spd)
+
+\tsteer_angle = lerpf(steer_angle, steer * 0.46, min(1.0, 10.0 * delta))
+\tvar dir_sign := 1.0 if speed >= -0.4 else -1.0
+\trotate_y(steer * turn_rate * clamp(abs(speed) / 8.5, 0.0, 1.0) * dir_sign * delta)
+
+\tvar forward := -global_transform.basis.z
+\tvelocity.x = forward.x * speed
+\tvelocity.z = forward.z * speed
+\tif not is_on_floor():
+\t\tvelocity.y -= gravity * delta
+\telse:
+\t\tvelocity.y = 0.0
+\tmove_and_slide()
+
+\t# Spin all 4 wheels & steer front wheels
+\tvar spin := -speed * delta * 1.65
+\tfor w in [wheel_fl, wheel_fr, wheel_rl, wheel_rr]:
+\t\tif w: w.rotate_x(spin)
+\tif wheel_fl: wheel_fl.rotation.y = steer_angle
+\tif wheel_fr: wheel_fr.rotation.y = steer_angle
+
+\tif engine_sfx:
+\t\tengine_sfx.pitch_scale = 0.75 + (abs(speed) / max_speed) * 1.15
+
+\tfire_timer = max(0.0, fire_timer - delta)
+\tif Input.is_action_pressed("fire") and fire_timer <= 0.0:
+\t\tfire_timer = mg_cooldown
+\t\t_fire_machine_gun()
+
+func _fire_machine_gun() -> void:
+\t# Raycast straight ahead from turret muzzle (-Z)
+\tvar space := get_world_3d().direct_space_state
+\tvar origin := global_position + Vector3(0, 1.9, 0)
+\tvar target := origin + (-global_transform.basis.z * 60.0)
+\tvar query := PhysicsRayQueryParameters3D.create(origin, target)
+\tquery.exclude = [self]
+\tvar hit := space.intersect_ray(query)
+\tif hit and hit.collider.has_method("take_damage"):
+\t\thit.collider.take_damage(mg_damage)
+
+func take_damage(amount: float) -> void:
+\tif health <= 0.0:
+\t\treturn
+\thealth = max(0.0, health - amount)
+\thealth_changed.emit(health, max_health)
+\tif health <= 0.0:
+\t\tplayer_wrecked.emit()
+`;
+
+    const GD_ENEMY = `extends CharacterBody3D
+## Garage Death Arena — Enemy AI Car (Godot 4.x)
+## Chases player, steers around arena bounds, spins/steers Wheel_FL/FR/RL/RR, and shoots.
+
+signal enemy_destroyed(enemy_node: Node3D)
+
+var max_health: float = 88.0
+var max_speed: float = 25.5
+var acceleration: float = 22.0
+var turn_rate: float = 2.38
+var fire_range: float = 38.0
+var mg_damage: float = 4.2
+var mg_cooldown: float = 0.22
+var arena_half: float = 56.0
+var gravity: float = 28.0
+
+var health: float = 88.0
+var speed: float = 0.0
+var fire_timer: float = 0.4
+var target: Node3D
+
+var wheel_fl: Node3D
+var wheel_fr: Node3D
+var wheel_rl: Node3D
+var wheel_rr: Node3D
+
+func _ready() -> void:
+\t_load_data()
+\thealth = max_health
+\twheel_fl = find_child("Wheel_FL", true, false)
+\twheel_fr = find_child("Wheel_FR", true, false)
+\twheel_rl = find_child("Wheel_RL", true, false)
+\twheel_rr = find_child("Wheel_RR", true, false)
+\ttarget = get_tree().get_first_node_in_group("player")
+
+func _load_data() -> void:
+\tif not FileAccess.file_exists("res://data/game_data.json"):
+\t\treturn
+\tvar d = JSON.parse_string(FileAccess.get_file_as_string("res://data/game_data.json"))
+\tif typeof(d) != TYPE_DICTIONARY:
+\t\treturn
+\tvar e: Dictionary = d.get("enemy", {})
+\tmax_health = e.get("max_health", max_health)
+\tmax_speed = e.get("max_speed", max_speed)
+\tacceleration = e.get("acceleration", acceleration)
+\tturn_rate = e.get("turn_rate", turn_rate)
+\tfire_range = e.get("fire_range", fire_range)
+\tvar mg: Dictionary = d.get("weapons", {}).get("machine_gun", {})
+\tmg_damage = mg.get("enemy_damage", mg_damage)
+\tmg_cooldown = mg.get("enemy_cooldown", mg_cooldown)
+\tvar a: Dictionary = d.get("arena", {})
+\tarena_half = a.get("half_size", arena_half)
+\tgravity = a.get("gravity", gravity)
+
+func _physics_process(delta: float) -> void:
+\tif health <= 0.0 or target == null:
+\t\treturn
+\tvar to_target := target.global_position - global_position
+\tto_target.y = 0.0
+\tvar dist := to_target.length()
+\tvar dir := to_target.normalized() if dist > 0.1 else -global_transform.basis.z
+
+\t# Simple arena wall avoidance
+\tvar margin := arena_half - 10.0
+\tif global_position.x < -margin: dir.x += 1.5
+\tif global_position.x > margin: dir.x -= 1.5
+\tif global_position.z < -margin: dir.z += 1.5
+\tif global_position.z > margin: dir.z -= 1.5
+\tdir = dir.normalized()
+
+\tvar forward := -global_transform.basis.z
+\tvar angle_diff := forward.signed_angle_to(dir, Vector3.UP)
+\tvar steer := clamp(angle_diff * 2.2, -1.0, 1.0)
+\trotate_y(steer * turn_rate * delta)
+
+\tspeed = clamp(speed + acceleration * delta, 0.0, max_speed)
+\tvelocity.x = (-global_transform.basis.z).x * speed
+\tvelocity.z = (-global_transform.basis.z).z * speed
+\tif not is_on_floor(): velocity.y -= gravity * delta
+\telse: velocity.y = 0.0
+\tmove_and_slide()
+
+\tvar spin := -speed * delta * 1.65
+\tfor w in [wheel_fl, wheel_fr, wheel_rl, wheel_rr]:
+\t\tif w: w.rotate_x(spin)
+\tif wheel_fl: wheel_fl.rotation.y = steer * 0.42
+\tif wheel_fr: wheel_fr.rotation.y = steer * 0.42
+
+\tfire_timer -= delta
+\tif dist < fire_range and abs(angle_diff) < 0.28 and fire_timer <= 0.0:
+\t\tfire_timer = mg_cooldown
+\t\tif target.has_method("take_damage"):
+\t\t\ttarget.take_damage(mg_damage)
+
+func take_damage(amount: float) -> void:
+\tif health <= 0.0:
+\t\treturn
+\thealth = max(0.0, health - amount)
+\tif health <= 0.0:
+\t\tenemy_destroyed.emit(self)
+\t\tset_physics_process(false)
+`;
+
+    const GD_MANAGER = `extends Node
+## Garage Death Arena — Game Manager (Godot 4.x)
+## Loads res://data/game_data.json, tracks 5 enemies, and handles win/lose/restart.
+
+signal match_state_changed(state: String)
+signal enemies_remaining_changed(count: int)
+
+var game_data: Dictionary = {}
+var enemies_remaining: int = 5
+var match_state: String = "playing" # "playing" | "win" | "lose"
+
+func _ready() -> void:
+\t_load_game_data()
+\tenemies_remaining = int(game_data.get("arena", {}).get("enemy_count", 5))
+\tenemies_remaining_changed.emit(enemies_remaining)
+
+\tfor enemy in get_tree().get_nodes_in_group("enemies"):
+\t\tif enemy.has_signal("enemy_destroyed"):
+\t\t\tenemy.enemy_destroyed.connect(_on_enemy_destroyed)
+
+\tvar player := get_tree().get_first_node_in_group("player")
+\tif player and player.has_signal("player_wrecked"):
+\t\tplayer.player_wrecked.connect(_on_player_wrecked)
+
+func _load_game_data() -> void:
+\tvar path := "res://data/game_data.json"
+\tif FileAccess.file_exists(path):
+\t\tvar parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+\t\tif typeof(parsed) == TYPE_DICTIONARY:
+\t\t\tgame_data = parsed
+
+func _on_enemy_destroyed(_node: Node3D) -> void:
+\tif match_state != "playing":
+\t\treturn
+\tenemies_remaining = max(0, enemies_remaining - 1)
+\tenemies_remaining_changed.emit(enemies_remaining)
+\tif enemies_remaining == 0:
+\t\tmatch_state = "win"
+\t\tmatch_state_changed.emit("win")
+
+func _on_player_wrecked() -> void:
+\tif match_state != "playing":
+\t\treturn
+\tmatch_state = "lose"
+\tmatch_state_changed.emit("lose")
+
+func restart_match() -> void:
+\tget_tree().reload_current_scene()
+`;
+
+    function buildManifestTxt() {
+      const lines = [
+        "GARAGE DEATH ARENA — GODOT 4 EXPORT MANIFEST",
+        "============================================",
+        ""
+      ];
+      EXPORT_FILES.forEach((f) => {
+        const dest = f.path.startsWith("models/") ? "res://models/"
+          : f.path.startsWith("textures/") ? "res://textures/"
+          : f.path.startsWith("sounds/") ? "res://sounds/"
+          : f.path.startsWith("data/") ? "res://data/"
+          : f.path.startsWith("scripts_godot/") ? "res://scripts/"
+          : "Project root (docs)";
+        lines.push(`${ZIP_ROOT}/${f.path}  --  ${f.desc}  [Put in: ${dest}]`);
+      });
+      return lines.join("\n") + "\n";
+    }
+
+    function buildReadmeTxt() {
+      return [
+        "============================================================",
+        "  GARAGE DEATH ARENA — GODOT 4 IMPORT GUIDE",
+        "============================================================",
+        "",
+        "1. EXTRACT THE ZIP",
+        "   Unzip GarageDeathArena_Godot.zip and copy the folders",
+        "   (models/, textures/, sounds/, data/, scripts_godot/)",
+        "   into your Godot 4 project root (res://).",
+        "",
+        "2. VERIFY MODELS & WHEELS",
+        "   - Every car and prop is its own separate .glb file in models/.",
+        "   - Double-click player_car.glb, enemy_car_1.glb, or enemy_car_2.glb",
+        "     in Godot to inspect the node tree.",
+        "   - Each car faces -Z forward and has 4 separate named wheel nodes:",
+        "       Wheel_FL (Front Left), Wheel_FR (Front Right),",
+        "       Wheel_RL (Rear Left),  Wheel_RR (Rear Right)",
+        "     so they spin (rotation.x) and steer (rotation.y) cleanly.",
+        "",
+        "3. APPLY GROUND & DECAL TEXTURES",
+        "   - Arena ground: MeshInstance3D -> StandardMaterial3D -> Albedo",
+        "     using textures/dirt_ground.png (512x512, enable UV tiling).",
+        "   - Oil slicks & paint splashes: place flat PlaneMesh decals just",
+        "     above the ground with oil_stain.png, paint_splash_red.png, or",
+        "     paint_splash_blue.png (set Transparency -> Alpha).",
+        "",
+        "4. WIRE SOUNDS",
+        "   - All sounds in sounds/ are real 16-bit PCM .wav files.",
+        "   - For engine.wav, check Loop Mode -> Forward in the Import dock.",
+        "   - Attach AudioStreamPlayer3D nodes for engine, gun_shot,",
+        "     explosion, crash, and pickup.",
+        "",
+        "5. ATTACH GODOT 4 SCRIPTS",
+        "   - Create a CharacterBody3D named Player (add to group 'player'),",
+        "     add player_car.glb + CollisionShape3D, attach player_car.gd.",
+        "   - Duplicate for 5 enemies (add each to group 'enemies'),",
+        "     add enemy_car_1.glb / enemy_car_2.glb, attach enemy_ai.gd.",
+        "   - Create a Node named GameManager and attach game_manager.gd.",
+        "   - All three scripts read values directly from res://data/game_data.json.",
+        "",
+        "6. ADD INPUT MAP ACTIONS (Project Settings -> Input Map)",
+        "   move_forward (W / Up), move_back (S / Down),",
+        "   steer_left (A / Left), steer_right (D / Right),",
+        "   fire (Space), nitro (Shift).",
+        "",
+        "Have fun wrecking cars in Godot 4!",
+        ""
+      ].join("\n");
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = reader.result || "";
+          const idx = res.indexOf(",");
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function runGodotExport() {
+      sfx.unlock();
+      btnExportDownload.disabled = true;
+      btnExportClose.disabled = true;
+      try {
+        setExportProgress(4, "Loading JSZip & GLTFExporter...");
+        await ensureExportLibs();
+
+        const zip = new window.JSZip();
+        const folder = zip.folder(ZIP_ROOT);
+
+        // Text docs & JSON
+        folder.file("README.txt", buildReadmeTxt());
+        folder.file("MANIFEST.txt", buildManifestTxt());
+        folder.file("data/game_data.json", JSON.stringify(GAME_DATA_EXPORT, null, 2));
+        folder.file("scripts_godot/player_car.gd", GD_PLAYER);
+        folder.file("scripts_godot/enemy_ai.gd", GD_ENEMY);
+        folder.file("scripts_godot/game_manager.gd", GD_MANAGER);
+
+        // 10 separate GLB models
+        const modelJobs = [
+          { path: "models/player_car.glb",  build: () => buildExportCar(0xff6b1a, 0x1e1a18, true) },
+          { path: "models/enemy_car_1.glb", build: () => buildExportCar(ENEMY_PRESETS[0].color, ENEMY_PRESETS[0].trim, false) },
+          { path: "models/enemy_car_2.glb", build: () => buildExportCar(ENEMY_PRESETS[1].color, ENEMY_PRESETS[1].trim, false) },
+          { path: "models/wrecked_car.glb", build: () => buildExportProp("wrecked_car") },
+          { path: "models/tire_stack.glb",  build: () => buildExportProp("tire_stack") },
+          { path: "models/barrel.glb",      build: () => buildExportProp("barrel") },
+          { path: "models/cone.glb",        build: () => buildExportProp("cone") },
+          { path: "models/ramp.glb",        build: () => buildExportProp("ramp") },
+          { path: "models/garage_wall.glb", build: () => buildExportProp("garage_wall") },
+          { path: "models/toolbox.glb",     build: () => buildExportProp("toolbox") }
+        ];
+        for (let i = 0; i < modelJobs.length; i++) {
+          const job = modelJobs[i];
+          setExportProgress(10 + (i / modelJobs.length) * 45, `Exporting ${job.path}...`);
+          const ab = await exportGLB(job.build());
+          folder.file(job.path, ab);
+        }
+
+        // 4 separate 512x512 PNG textures
+        setExportProgress(58, "Generating textures/dirt_ground.png...");
+        folder.file("textures/dirt_ground.png", await genDirtTexture512());
+        setExportProgress(63, "Generating textures/oil_stain.png...");
+        folder.file("textures/oil_stain.png", await genOilTexture512());
+        setExportProgress(68, "Generating textures/paint_splash_red.png...");
+        folder.file("textures/paint_splash_red.png", await genPaintSplash512("220, 42, 42"));
+        setExportProgress(73, "Generating textures/paint_splash_blue.png...");
+        folder.file("textures/paint_splash_blue.png", await genPaintSplash512("32, 165, 245"));
+
+        // 5 real Web Audio PCM WAV sounds
+        const wavNames = ["engine", "gun_shot", "explosion", "crash", "pickup"];
+        for (let i = 0; i < wavNames.length; i++) {
+          const nm = wavNames[i];
+          setExportProgress(76 + (i / wavNames.length) * 14, `Rendering sounds/${nm}.wav...`);
+          const wav = await renderWavSound(nm);
+          folder.file(`sounds/${nm}.wav`, wav);
+        }
+
+        setExportProgress(93, "Packing GarageDeathArena_Godot.zip...");
+        const zipBlob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveZipBase64 === "function") {
+          setExportProgress(97, "Opening save dialog...");
+          const b64 = await blobToBase64(zipBlob);
+          window.AndroidBridge.saveZipBase64("GarageDeathArena_Godot.zip", b64);
+          setExportProgress(100, `Done! Saved ${EXPORT_FILES.length} files (${(zipBlob.size / 1024).toFixed(0)} KB).`);
+        } else {
+          const url = URL.createObjectURL(zipBlob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "GarageDeathArena_Godot.zip";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          setExportProgress(100, `Downloaded GarageDeathArena_Godot.zip (${(zipBlob.size / 1024).toFixed(0)} KB)!`);
+        }
+      } catch (err) {
+        setExportProgress(0, "Export error: " + (err && err.message ? err.message : String(err)));
+      } finally {
+        btnExportDownload.disabled = false;
+        btnExportClose.disabled = false;
+      }
+    }
+
+    btnExportOpen.addEventListener("click", () => {
+      sfx.unlock();
+      exportProgressWrap.style.display = "none";
+      exportScreen.style.display = "flex";
+    });
+    btnExportClose.addEventListener("click", () => {
+      exportScreen.style.display = "none";
+    });
+    btnExportDownload.addEventListener("click", runGodotExport);
+
+    // Expose callback for Android native save result
+    window.onGodotZipSaved = (statusMsg) => {
+      setExportProgress(100, statusMsg);
+    };
 
     // Boot straight into live menu preview!
     resetMatch();
