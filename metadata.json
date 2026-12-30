@@ -1,0 +1,6 @@
+{
+  "name": "Garage Death Arena",
+  "description": "3D demolition derby car combat game set in an abandoned garage arena with touch and keyboard controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
