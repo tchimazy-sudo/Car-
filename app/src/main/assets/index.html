@@ -836,6 +836,193 @@
     .exp-row { flex-wrap: wrap; gap: 4px; }
     .exp-desc { margin-left: 48px; text-align: left; width: 100%; }
   }
+
+  /* Wi-Fi LAN Multiplayer UI */
+  .mp-btn {
+    border: 2px solid rgba(56, 214, 107, 0.78);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(28, 126, 66, 0.94) 0%, rgba(16, 78, 40, 0.96) 100%);
+    color: #e9ffef;
+    font-family: "Impact", "Arial Narrow", system-ui, sans-serif;
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    padding: 11px 26px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #0c3d1f, 0 10px 22px rgba(56, 214, 107, 0.3);
+    transition: transform 0.08s, box-shadow 0.08s, opacity 0.15s;
+  }
+
+  .mp-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #0c3d1f, 0 5px 12px rgba(56, 214, 107, 0.25);
+  }
+
+  #mp-screen, #lobby-screen {
+    display: none;
+    z-index: 26;
+  }
+
+  .mp-card {
+    max-width: 580px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 16px 20px;
+  }
+
+  .mp-field-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 6px 0 12px 0;
+  }
+
+  .mp-input {
+    background: rgba(8, 7, 6, 0.85);
+    border: 1px solid rgba(255, 180, 110, 0.45);
+    border-radius: 8px;
+    color: #fff2da;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 11px;
+    outline: none;
+    width: 190px;
+    max-width: 55vw;
+  }
+
+  .mp-input:focus {
+    border-color: #ff9c3b;
+  }
+
+  .mp-label {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+  }
+
+  .mp-rooms {
+    margin: 10px 0;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(8, 7, 6, 0.72);
+    border: 1px solid rgba(255, 180, 110, 0.24);
+    min-height: 54px;
+    max-height: 140px;
+    overflow-y: auto;
+    text-align: left;
+  }
+
+  .mp-room-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 7px;
+    border: 1px solid rgba(56, 214, 107, 0.5);
+    background: rgba(24, 62, 38, 0.55);
+    color: #e9ffef;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .mp-room-item:last-child { margin-bottom: 0; }
+  .mp-room-item:active { transform: scale(0.98); }
+
+  .mp-status {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 11.5px;
+    color: #ffdf9a;
+    min-height: 16px;
+    margin: 6px 0;
+  }
+
+  .lobby-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 6px 0 10px 0;
+  }
+
+  .lobby-chip {
+    background: rgba(255, 107, 26, 0.16);
+    border: 1px solid rgba(255, 138, 43, 0.55);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff2da;
+    letter-spacing: 1px;
+  }
+
+  .lobby-players {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    margin: 8px 0 14px 0;
+    text-align: left;
+  }
+
+  .lobby-slot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff2da;
+  }
+
+  .color-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    flex-shrink: 0;
+  }
+
+  .slot-badge {
+    margin-left: auto;
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(255, 156, 59, 0.25);
+    color: #ffcf82;
+    letter-spacing: 0.6px;
+  }
+
+  #respawn-banner {
+    position: fixed;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 16;
+    display: none;
+    pointer-events: none;
+    background: rgba(20, 12, 10, 0.85);
+    border: 2px solid #ff4757;
+    border-radius: 12px;
+    padding: 10px 22px;
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 1.5px;
+    color: #ff8075;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  }
 </style>
 </head>
 <body>
@@ -927,7 +1114,58 @@
 
     <div class="menu-btn-row">
       <button id="btn-play" class="primary-btn" type="button">PLAY</button>
+      <button id="btn-mp-open" class="mp-btn" type="button">MULTIPLAYER</button>
       <button id="btn-export-open" class="secondary-btn" type="button">EXPORT FOR GODOT</button>
+    </div>
+  </div>
+</div>
+
+<div id="respawn-banner">WRECKED — RESPAWNING...</div>
+
+<!-- Multiplayer Host / Join Panel -->
+<div id="mp-screen" class="overlay">
+  <div class="card mp-card">
+    <div class="title-tag" style="background:#27ae60;color:#fff;">WI-FI LAN (PORT 7777)</div>
+    <h1 class="game-title" style="font-size:clamp(24px,4.5vw,34px);margin-bottom:6px;">MULTIPLAYER</h1>
+    <div class="mp-field-row">
+      <label class="mp-label" for="mp-name-input">NAME</label>
+      <input id="mp-name-input" class="mp-input" type="text" maxlength="14" placeholder="Your driver name" />
+    </div>
+    <div class="menu-btn-row" style="margin-bottom:10px;">
+      <button id="btn-mp-host" class="primary-btn" type="button" style="font-size:19px;padding:10px 24px;">HOST GAME</button>
+      <button id="btn-mp-scan" class="mp-btn" type="button" style="font-size:19px;padding:10px 24px;">JOIN GAME</button>
+    </div>
+    <div id="mp-join-area" style="display:none;">
+      <div class="mp-status" id="mp-status">Searching same Wi-Fi network...</div>
+      <div id="mp-rooms-list" class="mp-rooms">
+        <div class="mp-label" style="text-align:center;padding:12px 0;">No rooms found yet — keep both phones on the same Wi-Fi.</div>
+      </div>
+      <div class="mp-field-row" style="margin-top:8px;">
+        <input id="mp-ip-input" class="mp-input" type="text" placeholder="Backup host IP (e.g. 192.168.1.5)" />
+        <button id="btn-mp-connect-ip" class="secondary-btn" type="button" style="font-size:15px;padding:8px 16px;">CONNECT</button>
+      </div>
+    </div>
+    <div id="mp-error-msg" class="mp-status" style="color:#ff8075;"></div>
+    <div class="menu-btn-row" style="margin-top:6px;">
+      <button id="btn-mp-back" class="secondary-btn" type="button" style="font-size:15px;padding:8px 20px;">BACK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Multiplayer Lobby Screen -->
+<div id="lobby-screen" class="overlay">
+  <div class="card mp-card">
+    <div class="title-tag" style="background:#27ae60;color:#fff;">LAN LOBBY (2–6 PLAYERS)</div>
+    <h1 class="game-title" style="font-size:clamp(22px,4vw,32px);margin-bottom:4px;">ARENA LOBBY</h1>
+    <div class="lobby-meta">
+      <div id="lobby-code" class="lobby-chip">ROOM: ----</div>
+      <div id="lobby-ip" class="lobby-chip">IP: --.--.--.--:7777</div>
+    </div>
+    <div id="lobby-status" class="mp-status">Waiting for players...</div>
+    <div id="lobby-players" class="lobby-players"></div>
+    <div class="menu-btn-row">
+      <button id="btn-lobby-start" class="primary-btn" type="button" style="font-size:20px;padding:10px 28px;display:none;">START MATCH</button>
+      <button id="btn-lobby-leave" class="secondary-btn" type="button" style="font-size:15px;padding:9px 20px;">LEAVE</button>
     </div>
   </div>
 </div>
@@ -937,7 +1175,7 @@
   <div class="card export-card">
     <div class="title-tag" style="background:#3898e6;color:#fff;">GODOT 4 ASSET PACK</div>
     <h1 class="game-title" style="font-size:clamp(22px,4vw,32px);margin-bottom:4px;">EXPORT FILES</h1>
-    <p id="export-subtitle" class="subtitle" style="margin-bottom:4px;">GarageDeathArena_Godot.zip — 25 files ready for Godot 4</p>
+    <p id="export-subtitle" class="subtitle" style="margin-bottom:4px;">GarageDeathArena_Godot.zip — 26 files ready for Godot 4</p>
     <div id="export-file-list" class="export-list"></div>
     <div id="export-progress-wrap" class="exp-progress-wrap">
       <div class="exp-progress-bar"><div id="export-progress-fill" class="exp-progress-fill"></div></div>
@@ -1988,7 +2226,7 @@
     ];
     let pickupSpawnTimer = 0;
 
-    function spawnPickup(forcedType, forcedPos) {
+    function spawnPickup(forcedType, forcedPos, forcedId) {
       if (pickups.length >= 6) return;
       const type = forcedType || PICKUP_TYPES[Math.floor(Math.random() * PICKUP_TYPES.length)];
       let spot = forcedPos;
@@ -2035,7 +2273,8 @@
       }
 
       scene.add(g);
-      pickups.push({ type, x: spot[0], z: spot[1], mesh: g, phase: Math.random() * 6 });
+      const id = forcedId || ("pk" + (mpPickupIdSeq++));
+      pickups.push({ id, type, x: spot[0], z: spot[1], mesh: g, phase: Math.random() * 6 });
     }
 
     // ============================================================
@@ -2222,6 +2461,491 @@
       toastTimer = 1.9;
     }
 
+    // ============================================================
+    // WI-FI LAN MULTIPLAYER STATE & HELPERS
+    // ============================================================
+    const MP_COLORS = [
+      { color: 0xff6b1a, trim: 0x1e1a18, hex: "#ff6b1a" },
+      { color: 0x27d7ff, trim: 0x102833, hex: "#27d7ff" },
+      { color: 0xe74c3c, trim: 0x2c1614, hex: "#e74c3c" },
+      { color: 0x6ab04c, trim: 0x1f2e17, hex: "#6ab04c" },
+      { color: 0xf1c40f, trim: 0x332b0f, hex: "#f1c40f" },
+      { color: 0x9b59b6, trim: 0x281833, hex: "#9b59b6" }
+    ];
+    const SPAWN_RING = [
+      { x:   0, z:  36, ang: Math.PI },
+      { x:   0, z: -36, ang: 0 },
+      { x: -34, z:  18, ang: 2.1 },
+      { x:  34, z:  18, ang: -2.1 },
+      { x: -34, z: -18, ang: 1.0 },
+      { x:  34, z: -18, ang: -1.0 }
+    ];
+
+    let mpMode = "solo"; // "solo" | "host" | "client"
+    let mpMyId = "host";
+    let mpRoomCode = "";
+    let mpHostIp = "";
+    let mpPlayers = []; // [{ id, name, colorIdx, isHost }]
+    let mpSnapTimer = 0;
+    let mpClientSendTimer = 0;
+    let mpSuppressNetEvents = false;
+    let mpPickupIdSeq = 1;
+    let mpMyName = (function () {
+      try { return localStorage.getItem("gda_name") || ("Driver " + (10 + Math.floor(Math.random() * 89))); }
+      catch (e) { return "Driver " + (10 + Math.floor(Math.random() * 89)); }
+    })();
+
+    const mpScreen = document.getElementById("mp-screen");
+    const lobbyScreen = document.getElementById("lobby-screen");
+    const mpNameInput = document.getElementById("mp-name-input");
+    const mpJoinArea = document.getElementById("mp-join-area");
+    const mpRoomsList = document.getElementById("mp-rooms-list");
+    const mpStatusEl = document.getElementById("mp-status");
+    const mpErrorEl = document.getElementById("mp-error-msg");
+    const mpIpInput = document.getElementById("mp-ip-input");
+    const lobbyCodeEl = document.getElementById("lobby-code");
+    const lobbyIpEl = document.getElementById("lobby-ip");
+    const lobbyStatusEl = document.getElementById("lobby-status");
+    const lobbyPlayersEl = document.getElementById("lobby-players");
+    const btnLobbyStart = document.getElementById("btn-lobby-start");
+    const respawnBanner = document.getElementById("respawn-banner");
+    mpNameInput.value = mpMyName;
+
+    function getSanitizedName() {
+      const n = (mpNameInput.value || "").trim().slice(0, 14) || "Driver";
+      mpMyName = n;
+      try { localStorage.setItem("gda_name", n); } catch (e) {}
+      return n;
+    }
+
+    function mpSendRaw(obj, targetPeerId) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.mpSend === "function") {
+        window.AndroidBridge.mpSend(JSON.stringify(obj), targetPeerId || "");
+      }
+    }
+
+    function getCarByNetId(id) {
+      return cars.find((c) => c.netId === id) || null;
+    }
+
+    function renderLobby() {
+      lobbyCodeEl.textContent = `ROOM: ${mpRoomCode || "----"}`;
+      lobbyIpEl.textContent = `IP: ${mpHostIp || "--.--.--.--"}:7777`;
+      lobbyPlayersEl.innerHTML = "";
+      mpPlayers.forEach((p) => {
+        const pal = MP_COLORS[p.colorIdx % MP_COLORS.length];
+        const row = document.createElement("div");
+        row.className = "lobby-slot";
+        const dot = document.createElement("span");
+        dot.className = "color-dot";
+        dot.style.background = pal.hex;
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = p.name;
+        row.appendChild(dot);
+        row.appendChild(nameSpan);
+        if (p.isHost || p.id === mpMyId) {
+          const badge = document.createElement("span");
+          badge.className = "slot-badge";
+          badge.textContent = p.isHost ? "HOST" : "YOU";
+          row.appendChild(badge);
+        }
+        lobbyPlayersEl.appendChild(row);
+      });
+      if (mpMode === "host") {
+        btnLobbyStart.style.display = "inline-block";
+        lobbyStatusEl.textContent = `${mpPlayers.length}/6 players ready — tap START MATCH when set.`;
+      } else {
+        btnLobbyStart.style.display = "none";
+        lobbyStatusEl.textContent = `${mpPlayers.length}/6 players — waiting for host to start...`;
+      }
+    }
+
+    function leaveMultiplayer(showErrorMsg) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.mpLeave === "function") {
+        window.AndroidBridge.mpLeave();
+      }
+      mpMode = "solo";
+      mpPlayers = [];
+      gameState = "menu";
+      hudEl.style.display = "none";
+      touchEl.style.display = "none";
+      respawnBanner.style.display = "none";
+      lobbyScreen.style.display = "none";
+      endScreen.style.display = "none";
+      if (showErrorMsg) {
+        mpScreen.style.display = "flex";
+        mpErrorEl.textContent = showErrorMsg;
+      } else {
+        mpScreen.style.display = "none";
+        startScreen.style.display = "flex";
+      }
+      resetMatch();
+    }
+
+    function assignNextColorIdx() {
+      const used = new Set(mpPlayers.map((p) => p.colorIdx));
+      for (let i = 0; i < MP_COLORS.length; i++) if (!used.has(i)) return i;
+      return mpPlayers.length % MP_COLORS.length;
+    }
+
+    function broadcastLobby() {
+      mpSendRaw({ t: "lobby", code: mpRoomCode, ip: mpHostIp, players: mpPlayers });
+      renderLobby();
+    }
+
+    function spawnMpArena(playersList, aiCount, initialPickups) {
+      clearDynamicObjects();
+      matchTime = 0;
+      cameraShake = 0;
+      pickupSpawnTimer = 6;
+      respawnBanner.style.display = "none";
+
+      // Human player cars
+      playersList.forEach((p, idx) => {
+        const pal = MP_COLORS[p.colorIdx % MP_COLORS.length];
+        const sp = SPAWN_RING[idx % SPAWN_RING.length];
+        const isLocal = p.id === mpMyId;
+        const c = createCar({
+          isPlayer: isLocal,
+          isHuman: true,
+          netId: p.id,
+          name: p.name,
+          color: pal.color,
+          trim: pal.trim,
+          x: sp.x, z: sp.z, ang: sp.ang
+        });
+        c.spawnSlot = idx % SPAWN_RING.length;
+        c.respawnTimer = 0;
+        cars.push(c);
+        if (isLocal) player = c;
+      });
+
+      // Fill remaining slots with AI enemy cars (host authoritative)
+      for (let i = 0; i < aiCount; i++) {
+        const ep = ENEMY_PRESETS[i % ENEMY_PRESETS.length];
+        const sp = SPAWN_RING[(playersList.length + i) % SPAWN_RING.length];
+        const ai = createCar({
+          isPlayer: false,
+          isHuman: false,
+          netId: `ai${i}`,
+          name: ep.name,
+          color: ep.color,
+          trim: ep.trim,
+          x: sp.x, z: sp.z, ang: sp.ang
+        });
+        ai.spawnSlot = (playersList.length + i) % SPAWN_RING.length;
+        ai.respawnTimer = 0;
+        cars.push(ai);
+      }
+
+      if (initialPickups && initialPickups.length) {
+        initialPickups.forEach((pk) => {
+          spawnPickup(pk.type, [pk.x, pk.z], pk.id);
+        });
+      }
+      updateHud();
+    }
+
+    function startHostMpMatch() {
+      if (mpMode !== "host") return;
+      const aiCount = Math.max(0, 6 - mpPlayers.length);
+      const initPickups = [
+        { id: "pk" + (mpPickupIdSeq++), type: "repair",  x: -16, z:  26 },
+        { id: "pk" + (mpPickupIdSeq++), type: "nitro",   x:  16, z:  26 },
+        { id: "pk" + (mpPickupIdSeq++), type: "missile", x:   0, z:   8 },
+        { id: "pk" + (mpPickupIdSeq++), type: "missile", x: -24, z: -18 }
+      ];
+      spawnMpArena(mpPlayers, aiCount, initPickups);
+      mpSendRaw({ t: "start", players: mpPlayers, aiCount, pickups: initPickups });
+      gameState = "playing";
+      lobbyScreen.style.display = "none";
+      mpScreen.style.display = "none";
+      startScreen.style.display = "none";
+      endScreen.style.display = "none";
+      hudEl.style.display = "block";
+      touchEl.style.display = "block";
+      showToast("LAN BATTLE STARTED!", "#4af27b");
+    }
+
+    function respawnCar(car, slotOverride) {
+      const sp = SPAWN_RING[(slotOverride !== undefined ? slotOverride : (car.spawnSlot || 0)) % SPAWN_RING.length];
+      car.x = sp.x; car.y = 0; car.z = sp.z;
+      car.vx = 0; car.vy = 0; car.vz = 0;
+      car.yaw = sp.ang;
+      car.hp = car.maxHp;
+      car.nitro = 100;
+      car.alive = true;
+      car.respawnTimer = 0;
+      car.visual.paintMat.color.setHex(car.baseColor);
+      car.visual.paintMat.roughness = 0.45;
+      car.visual.root.position.set(car.x, car.y, car.z);
+      car.visual.root.rotation.y = car.yaw;
+      if (car.isPlayer) respawnBanner.style.display = "none";
+    }
+
+    function handleNetworkPayload(fromPeerId, rawText) {
+      let msg;
+      try { msg = JSON.parse(rawText); } catch (e) { return; }
+      if (!msg || !msg.t) return;
+
+      if (mpMode === "host") {
+        if (msg.t === "join") {
+          const cleanName = String(msg.name || "Driver").trim().slice(0, 14) || "Driver";
+          const already = mpPlayers.find((p) => p.id === fromPeerId);
+          if (!already && mpPlayers.length < 6) {
+            mpPlayers.push({ id: fromPeerId, name: cleanName, colorIdx: assignNextColorIdx(), isHost: false });
+          }
+          mpSendRaw({ t: "welcome", yourId: fromPeerId, code: mpRoomCode, ip: mpHostIp, players: mpPlayers }, fromPeerId);
+          broadcastLobby();
+          if (gameState === "playing") {
+            // Late joiner joins right into active arena!
+            const joined = mpPlayers.find((p) => p.id === fromPeerId);
+            if (joined) {
+              const pal = MP_COLORS[joined.colorIdx % MP_COLORS.length];
+              const sp = SPAWN_RING[(mpPlayers.length - 1) % SPAWN_RING.length];
+              const nc = createCar({
+                isPlayer: false, isHuman: true, netId: joined.id, name: joined.name,
+                color: pal.color, trim: pal.trim, x: sp.x, z: sp.z, ang: sp.ang
+              });
+              nc.spawnSlot = (mpPlayers.length - 1) % SPAWN_RING.length;
+              cars.push(nc);
+              const pkList = pickups.map((p) => ({ id: p.id, type: p.type, x: p.x, z: p.z }));
+              mpSendRaw({ t: "start", players: mpPlayers, aiCount: cars.filter((c) => !c.isHuman).length, pickups: pkList }, fromPeerId);
+            }
+          }
+        } else if (msg.t === "c_state") {
+          const c = getCarByNetId(fromPeerId);
+          if (c && c.alive) {
+            c.netTarget = {
+              x: +msg.x || 0, y: +msg.y || 0, z: +msg.z || 0,
+              vx: +msg.vx || 0, vz: +msg.vz || 0,
+              yaw: +msg.yaw || 0, steer: +msg.steer || 0,
+              nitro: msg.nitro !== undefined ? +msg.nitro : c.nitro
+            };
+            c.x = c.netTarget.x; c.y = c.netTarget.y; c.z = c.netTarget.z;
+            c.vx = c.netTarget.vx; c.vz = c.netTarget.vz;
+            c.yaw = c.netTarget.yaw; c.steer = c.netTarget.steer;
+            c.nitro = c.netTarget.nitro;
+          }
+        } else if (msg.t === "c_fire") {
+          const c = getCarByNetId(fromPeerId);
+          if (c && c.alive) {
+            mpSuppressNetEvents = true;
+            fireMachineGun(c);
+            mpSuppressNetEvents = false;
+            mpSendRaw({ t: "ev_shot", id: fromPeerId, x: c.x, y: c.y, z: c.z, yaw: c.yaw });
+          }
+        } else if (msg.t === "c_missile") {
+          const c = getCarByNetId(fromPeerId);
+          if (c && c.alive && c.missiles > 0) {
+            fireMissile(c);
+          }
+        }
+      } else if (mpMode === "client") {
+        if (msg.t === "welcome") {
+          mpMyId = msg.yourId;
+          mpRoomCode = msg.code || mpRoomCode;
+          mpHostIp = msg.ip || mpHostIp;
+          mpPlayers = msg.players || [];
+          mpScreen.style.display = "none";
+          lobbyScreen.style.display = "flex";
+          renderLobby();
+        } else if (msg.t === "lobby") {
+          mpRoomCode = msg.code || mpRoomCode;
+          mpHostIp = msg.ip || mpHostIp;
+          mpPlayers = msg.players || [];
+          renderLobby();
+        } else if (msg.t === "start") {
+          mpPlayers = msg.players || mpPlayers;
+          spawnMpArena(mpPlayers, msg.aiCount || 0, msg.pickups || []);
+          gameState = "playing";
+          lobbyScreen.style.display = "none";
+          mpScreen.style.display = "none";
+          startScreen.style.display = "none";
+          endScreen.style.display = "none";
+          hudEl.style.display = "block";
+          touchEl.style.display = "block";
+          showToast("MATCH STARTED!", "#4af27b");
+        } else if (msg.t === "h_snap") {
+          if (gameState !== "playing") return;
+          (msg.cars || []).forEach((s) => {
+            const c = getCarByNetId(s.id);
+            if (!c) return;
+            const prevHp = c.hp;
+            c.hp = s.hp;
+            c.maxHp = s.maxHp || c.maxHp;
+            c.respawnTimer = s.rt || 0;
+            if (c.isPlayer) {
+              c.missiles = s.missiles || 0;
+              if (s.hp < prevHp - 0.5) {
+                cameraShake = Math.min(1.5, cameraShake + (prevHp - s.hp) * 0.03);
+                lastDamageFlash = Math.min(1, lastDamageFlash + 0.3);
+              }
+              if (c.alive && !s.alive) {
+                c.alive = false;
+                respawnBanner.style.display = "block";
+              } else if (!c.alive && s.alive) {
+                respawnCar(c, c.spawnSlot);
+              }
+            } else {
+              c.alive = s.alive;
+              c.netTarget = s;
+              if (!s.alive) {
+                c.visual.paintMat.color.setHex(0x1f1c1a);
+                c.visual.flames.forEach((f) => f.visible = false);
+              }
+            }
+          });
+          // Sync pickups list from host
+          if (msg.pickups) {
+            const keepIds = new Set(msg.pickups.map((p) => p.id));
+            for (let i = pickups.length - 1; i >= 0; i--) {
+              if (!keepIds.has(pickups[i].id)) {
+                scene.remove(pickups[i].mesh);
+                pickups.splice(i, 1);
+              }
+            }
+            msg.pickups.forEach((pk) => {
+              if (!pickups.some((ex) => ex.id === pk.id)) {
+                spawnPickup(pk.type, [pk.x, pk.z], pk.id);
+              }
+            });
+          }
+        } else if (msg.t === "ev_shot") {
+          if (msg.id === mpMyId) return; // already played locally
+          const c = getCarByNetId(msg.id);
+          if (c) {
+            mpSuppressNetEvents = true;
+            const oy = c.yaw;
+            c.yaw = msg.yaw;
+            fireMachineGun(c);
+            c.yaw = oy;
+            mpSuppressNetEvents = false;
+          }
+        } else if (msg.t === "ev_missile") {
+          if (msg.id === mpMyId) return;
+          const c = getCarByNetId(msg.id);
+          if (c) {
+            c.missiles = Math.max(1, c.missiles);
+            c.missileCooldown = 0;
+            mpSuppressNetEvents = true;
+            fireMissile(c);
+            mpSuppressNetEvents = false;
+          }
+        } else if (msg.t === "ev_explosion") {
+          spawnExplosion(msg.x, msg.y, msg.z, msg.s || 1.2);
+          sfx.playExplosion();
+          cameraShake = Math.min(1.6, cameraShake + 0.55);
+        } else if (msg.t === "ev_death") {
+          const c = getCarByNetId(msg.id);
+          if (c) {
+            c.alive = false;
+            c.visual.paintMat.color.setHex(0x1f1c1a);
+            spawnExplosion(c.x, c.y + 0.8, c.z, 1.3);
+            sfx.playExplosion();
+            showToast(`WRECKED ${c.name}!`, "#ffdc73");
+            if (c.isPlayer) respawnBanner.style.display = "block";
+          }
+        } else if (msg.t === "ev_respawn") {
+          const c = getCarByNetId(msg.id);
+          if (c) respawnCar(c, msg.slot);
+        } else if (msg.t === "ev_pickup") {
+          if (msg.id === mpMyId) {
+            sfx.playPickup(msg.kind);
+            if (msg.kind === "nitro" && player) player.nitro = Math.min(100, player.nitro + 65);
+            showToast(msg.kind === "repair" ? "+42 ARMOR REPAIR!" : msg.kind === "nitro" ? "NITRO REFILLED!" : "+3 MISSILES!", "#4af27b");
+          }
+        } else if (msg.t === "player_left") {
+          const leftName = msg.name || "Player";
+          mpPlayers = mpPlayers.filter((p) => p.id !== msg.id);
+          removeCarByNetId(msg.id);
+          showToast(`${leftName} left`, "#ff9c3b");
+          renderLobby();
+        }
+      }
+    }
+
+    function removeCarByNetId(id) {
+      const idx = cars.findIndex((c) => c.netId === id);
+      if (idx === -1) return;
+      const c = cars[idx];
+      scene.remove(c.visual.root);
+      scene.remove(c.visual.blobShadow);
+      if (c.barEl && c.barEl.parentNode) c.barEl.parentNode.removeChild(c.barEl);
+      cars.splice(idx, 1);
+    }
+
+    window.onLanEvent = (ev) => {
+      if (!ev || !ev.type) return;
+      if (ev.type === "host_started") {
+        mpMode = "host";
+        mpMyId = "host";
+        mpRoomCode = ev.code;
+        mpHostIp = ev.ip;
+        mpPlayers = [{ id: "host", name: ev.playerName || getSanitizedName(), colorIdx: 0, isHost: true }];
+        mpScreen.style.display = "none";
+        lobbyScreen.style.display = "flex";
+        renderLobby();
+      } else if (ev.type === "status") {
+        mpStatusEl.textContent = ev.message || "";
+      } else if (ev.type === "error") {
+        mpErrorEl.textContent = ev.message || "Connection error.";
+      } else if (ev.type === "rooms") {
+        const list = ev.rooms || [];
+        mpRoomsList.innerHTML = "";
+        if (list.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "mp-label";
+          empty.style.cssText = "text-align:center;padding:12px 0;";
+          empty.textContent = "No rooms found yet — keep both phones on the same Wi-Fi.";
+          mpRoomsList.appendChild(empty);
+        } else {
+          list.forEach((r) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "mp-room-item";
+            const left = document.createElement("span");
+            left.textContent = `ROOM ${r.code}`;
+            const right = document.createElement("span");
+            right.style.color = "#9df0ff";
+            right.textContent = `${r.ip}:${r.port}  TAP TO JOIN`;
+            btn.appendChild(left);
+            btn.appendChild(right);
+            btn.addEventListener("click", () => {
+              mpErrorEl.textContent = "";
+              mpRoomCode = r.code;
+              mpHostIp = r.ip;
+              mpMode = "client";
+              if (window.AndroidBridge && window.AndroidBridge.mpJoin) {
+                window.AndroidBridge.mpJoin(r.ip, r.port || 7777);
+              }
+            });
+            mpRoomsList.appendChild(btn);
+          });
+        }
+      } else if (ev.type === "connected") {
+        mpMode = "client";
+        mpHostIp = ev.ip;
+        mpSendRaw({ t: "join", name: getSanitizedName() });
+      } else if (ev.type === "peer_message") {
+        handleNetworkPayload(ev.peerId, ev.payload);
+      } else if (ev.type === "host_message") {
+        handleNetworkPayload("host", ev.payload);
+      } else if (ev.type === "peer_disconnected") {
+        const p = mpPlayers.find((x) => x.id === ev.peerId);
+        const name = p ? p.name : "Player";
+        mpPlayers = mpPlayers.filter((x) => x.id !== ev.peerId);
+        removeCarByNetId(ev.peerId);
+        mpSendRaw({ t: "player_left", id: ev.peerId, name });
+        showToast(`${name} left`, "#ff9c3b");
+        renderLobby();
+      } else if (ev.type === "disconnected") {
+        if (mpMode === "client") {
+          leaveMultiplayer(ev.reason || "Host disconnected.");
+        }
+      }
+    };
+
     function createCar(cfg) {
       const visual = createCarMesh(cfg.color, cfg.trim, cfg.isPlayer);
       visual.root.position.set(cfg.x, 0, cfg.z);
@@ -2232,12 +2956,23 @@
       if (!cfg.isPlayer) {
         barEl = document.createElement("div");
         barEl.className = "enemy-bar";
-        barEl.innerHTML = `<div class="ename">${cfg.name}</div><div class="etrack"><div class="efill"></div></div>`;
+        const nameDiv = document.createElement("div");
+        nameDiv.className = "ename";
+        nameDiv.textContent = cfg.name;
+        const trackDiv = document.createElement("div");
+        trackDiv.className = "etrack";
+        const fillDiv = document.createElement("div");
+        fillDiv.className = "efill";
+        trackDiv.appendChild(fillDiv);
+        barEl.appendChild(nameDiv);
+        barEl.appendChild(trackDiv);
         enemyBarsLayer.appendChild(barEl);
       }
 
       return {
         isPlayer: !!cfg.isPlayer,
+        isHuman: cfg.isHuman !== undefined ? !!cfg.isHuman : !!cfg.isPlayer,
+        netId: cfg.netId || (cfg.isPlayer ? "host" : cfg.name),
         name: cfg.name,
         baseColor: cfg.color,
         visual,
@@ -2248,11 +2983,13 @@
         yaw: cfg.ang,
         steer: 0,
         wheelSpin: 0,
-        hp: cfg.isPlayer ? 120 : 88,
-        maxHp: cfg.isPlayer ? 120 : 88,
+        hp: cfg.isPlayer || cfg.isHuman ? 120 : 88,
+        maxHp: cfg.isPlayer || cfg.isHuman ? 120 : 88,
         nitro: 100,
         missiles: 0,
         alive: true,
+        respawnTimer: 0,
+        spawnSlot: 0,
         gunCooldown: 0,
         missileCooldown: 0,
         muzzleTimer: 0,
@@ -2262,6 +2999,7 @@
         smokeTimer: 0,
         dustTimer: 0,
         skidTimer: 0,
+        netTarget: null,
         // AI helpers
         aiTarget: null,
         aiStuckTimer: 0,
@@ -2302,19 +3040,20 @@
       matchTime = 0;
       cameraShake = 0;
       pickupSpawnTimer = 4;
+      respawnBanner.style.display = "none";
 
       // Player car: bold hazard orange
       player = createCar({
-        isPlayer: true, name: "PLAYER",
+        isPlayer: true, isHuman: true, netId: "solo_p", name: "PLAYER",
         color: 0xff6b1a, trim: 0x1e1a18,
         x: 0, z: 36, ang: Math.PI
       });
       cars.push(player);
 
       // 5 AI enemies
-      ENEMY_PRESETS.forEach((ep) => {
+      ENEMY_PRESETS.forEach((ep, i) => {
         const ai = createCar({
-          isPlayer: false, name: ep.name,
+          isPlayer: false, isHuman: false, netId: `ai${i}`, name: ep.name,
           color: ep.color, trim: ep.trim,
           x: ep.x, z: ep.z, ang: ep.ang
         });
@@ -2331,9 +3070,12 @@
 
     function startMatch() {
       sfx.unlock();
+      mpMode = "solo";
       resetMatch();
       gameState = "playing";
       startScreen.style.display = "none";
+      mpScreen.style.display = "none";
+      lobbyScreen.style.display = "none";
       endScreen.style.display = "none";
       hudEl.style.display = "block";
       touchEl.style.display = "block";
@@ -2367,6 +3109,7 @@
     // ============================================================
     function damageCar(car, amt, attacker, knockX, knockZ) {
       if (!car.alive || gameState !== "playing") return;
+      if (mpMode === "client") return; // Host is authoritative for damage
       car.hp -= amt;
       if (knockX || knockZ) {
         car.vx += knockX;
@@ -2393,15 +3136,21 @@
         sfx.playExplosion();
         cameraShake = Math.min(2.2, cameraShake + (car.isPlayer ? 2.0 : 1.05));
 
-        if (!car.isPlayer) {
+        if (mpMode === "host") {
+          car.respawnTimer = 3.5;
+          mpSendRaw({ t: "ev_death", id: car.netId });
           showToast(`WRECKED ${car.name}!`, "#ffdc73");
-          // Check win condition
-          const remaining = cars.filter((c) => !c.isPlayer && c.alive).length;
-          if (remaining === 0) {
-            setTimeout(() => { if (gameState === "playing") endMatch(true); }, 900);
-          }
+          if (car.isPlayer) respawnBanner.style.display = "block";
         } else {
-          setTimeout(() => { if (gameState === "playing") endMatch(false); }, 900);
+          if (!car.isPlayer) {
+            showToast(`WRECKED ${car.name}!`, "#ffdc73");
+            const remaining = cars.filter((c) => !c.isPlayer && c.alive).length;
+            if (remaining === 0) {
+              setTimeout(() => { if (gameState === "playing") endMatch(true); }, 900);
+            }
+          } else {
+            setTimeout(() => { if (gameState === "playing") endMatch(false); }, 900);
+          }
         }
       }
     }
@@ -2414,6 +3163,9 @@
       spawnExplosion(b.x, 0.8, b.z, 1.25);
       sfx.playExplosion();
       cameraShake = Math.min(1.8, cameraShake + 0.75);
+      if (mpMode === "host") {
+        mpSendRaw({ t: "ev_explosion", x: b.x, y: 0.8, z: b.z, s: 1.25 });
+      }
 
       cars.forEach((c) => {
         if (!c.alive) return;
@@ -2432,7 +3184,7 @@
 
     function fireMachineGun(car) {
       if (car.gunCooldown > 0 || !car.alive) return;
-      car.gunCooldown = car.isPlayer ? 0.105 : 0.22;
+      car.gunCooldown = car.isPlayer || car.isHuman ? 0.105 : 0.22;
       car.muzzleTimer = 0.05;
       car.gunSide = !car.gunSide;
 
@@ -2464,7 +3216,7 @@
         vy: 0,
         vz: Math.cos(ang) * spd,
         life: 1.15,
-        dmg: car.isPlayer ? 8 : 4.2
+        dmg: car.isPlayer || car.isHuman ? 8 : 4.2
       });
 
       if (car.gunSide) {
@@ -2476,6 +3228,11 @@
       }
 
       if (car.isPlayer) sfx.playGun();
+      if (!mpSuppressNetEvents && mpMode === "host") {
+        mpSendRaw({ t: "ev_shot", id: car.netId, x: car.x, y: car.y, z: car.z, yaw: car.yaw });
+      } else if (!mpSuppressNetEvents && mpMode === "client" && car.isPlayer) {
+        mpSendRaw({ t: "c_fire" });
+      }
     }
 
     function fireMissile(car) {
@@ -2515,6 +3272,11 @@
       if (car.isPlayer) {
         sfx.playMissile();
         showToast("MISSILE AWAY!", "#ff6b6b");
+      }
+      if (!mpSuppressNetEvents && mpMode === "host") {
+        mpSendRaw({ t: "ev_missile", id: car.netId });
+      } else if (!mpSuppressNetEvents && mpMode === "client" && car.isPlayer) {
+        mpSendRaw({ t: "c_missile" });
       }
     }
 
@@ -3071,6 +3833,15 @@
     }
 
     function updatePickups(dt) {
+      if (mpMode === "client") {
+        // Client only animates bobbing; host is authoritative for spawns & grabs
+        pickups.forEach((p) => {
+          p.phase += dt * 2.6;
+          p.mesh.rotation.y += dt * 2.0;
+          p.mesh.position.y = 1.15 + Math.sin(p.phase) * 0.25;
+        });
+        return;
+      }
       pickupSpawnTimer -= dt;
       if (pickupSpawnTimer <= 0) {
         pickupSpawnTimer = 8.5;
@@ -3098,6 +3869,9 @@
               if (c.isPlayer) showToast("+3 HOMING MISSILES!", "#ff6b6b");
             }
             if (c.isPlayer) sfx.playPickup(p.type);
+            if (mpMode === "host" && c.isHuman) {
+              mpSendRaw({ t: "ev_pickup", id: c.netId, kind: p.type });
+            }
             grabbed = true;
             break;
           }
@@ -3205,8 +3979,12 @@
       speedVal.textContent = kmh;
       airTag.style.display = player.y > 0.65 && !player.onGround ? "block" : "none";
 
-      const aliveEnemies = cars.filter((c) => !c.isPlayer && c.alive).length;
-      enemyCountEl.textContent = `${aliveEnemies} LEFT`;
+      if (mpMode === "solo") {
+        const aliveEnemies = cars.filter((c) => !c.isPlayer && c.alive).length;
+        enemyCountEl.textContent = `${aliveEnemies} LEFT`;
+      } else {
+        enemyCountEl.textContent = `${mpPlayers.length} LAN`;
+      }
 
       mslBtnTxt.textContent = player.missiles;
       if (player.missiles > 0) {
@@ -3393,9 +4171,64 @@
     }
 
     document.getElementById("btn-play").addEventListener("click", startMatch);
-    document.getElementById("btn-restart").addEventListener("click", startMatch);
-    document.getElementById("btn-quick-restart").addEventListener("click", startMatch);
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      if (mpMode === "host") startHostMpMatch();
+      else if (mpMode === "solo") startMatch();
+    });
+    document.getElementById("btn-quick-restart").addEventListener("click", () => {
+      if (mpMode === "solo") startMatch();
+      else leaveMultiplayer("");
+    });
     document.getElementById("btn-mute").addEventListener("click", toggleMute);
+
+    // Multiplayer menu buttons
+    document.getElementById("btn-mp-open").addEventListener("click", () => {
+      sfx.unlock();
+      mpErrorEl.textContent = "";
+      mpJoinArea.style.display = "none";
+      startScreen.style.display = "none";
+      mpScreen.style.display = "flex";
+    });
+    document.getElementById("btn-mp-back").addEventListener("click", () => {
+      if (window.AndroidBridge && window.AndroidBridge.mpStopDiscover) {
+        window.AndroidBridge.mpStopDiscover();
+      }
+      mpScreen.style.display = "none";
+      startScreen.style.display = "flex";
+    });
+    document.getElementById("btn-mp-host").addEventListener("click", () => {
+      sfx.unlock();
+      mpErrorEl.textContent = "";
+      const nm = getSanitizedName();
+      if (window.AndroidBridge && typeof window.AndroidBridge.mpHost === "function") {
+        window.AndroidBridge.mpHost(nm);
+      } else {
+        mpErrorEl.textContent = "LAN Host requires the Android app build.";
+      }
+    });
+    document.getElementById("btn-mp-scan").addEventListener("click", () => {
+      sfx.unlock();
+      mpErrorEl.textContent = "";
+      mpJoinArea.style.display = "block";
+      mpStatusEl.textContent = "Searching Wi-Fi for rooms...";
+      if (window.AndroidBridge && typeof window.AndroidBridge.mpDiscover === "function") {
+        window.AndroidBridge.mpDiscover();
+      } else {
+        mpStatusEl.textContent = "NSD discovery requires the Android app build.";
+      }
+    });
+    document.getElementById("btn-mp-connect-ip").addEventListener("click", () => {
+      sfx.unlock();
+      mpErrorEl.textContent = "";
+      const ip = (mpIpInput.value || "").trim();
+      if (!ip) { mpErrorEl.textContent = "Enter host IP address."; return; }
+      mpMode = "client";
+      if (window.AndroidBridge && typeof window.AndroidBridge.mpJoin === "function") {
+        window.AndroidBridge.mpJoin(ip, 7777);
+      }
+    });
+    btnLobbyStart.addEventListener("click", startHostMpMatch);
+    document.getElementById("btn-lobby-leave").addEventListener("click", () => leaveMultiplayer(""));
 
     window.addEventListener("resize", () => {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -3423,11 +4256,102 @@
       if (gameState === "playing") {
         matchTime += dt;
         const pInput = getPlayerInput();
-        cars.forEach((c) => {
-          const inp = c.isPlayer ? pInput : updateCarAI(c, dt);
-          updateCarPhysics(c, dt, inp);
-        });
-        resolveCarCollisions();
+
+        if (mpMode === "solo") {
+          cars.forEach((c) => {
+            const inp = c.isPlayer ? pInput : updateCarAI(c, dt);
+            updateCarPhysics(c, dt, inp);
+          });
+          resolveCarCollisions();
+        } else if (mpMode === "host") {
+          cars.forEach((c) => {
+            if (!c.alive && c.respawnTimer > 0) {
+              c.respawnTimer -= dt;
+              if (c.respawnTimer <= 0) {
+                respawnCar(c, c.spawnSlot);
+                mpSendRaw({ t: "ev_respawn", id: c.netId, slot: c.spawnSlot });
+              }
+            }
+            if (c.isPlayer) {
+              updateCarPhysics(c, dt, pInput);
+            } else if (!c.isHuman) {
+              updateCarPhysics(c, dt, updateCarAI(c, dt));
+            } else {
+              // Remote human car driven by latest c_state; host updates visual meshes
+              if (c.muzzleTimer > 0) {
+                c.muzzleTimer -= dt;
+                if (c.muzzleTimer <= 0) { c.visual.muzzleL.visible = false; c.visual.muzzleR.visible = false; }
+              }
+              c.wheelSpin += Math.hypot(c.vx, c.vz) * dt * 1.4;
+              c.visual.wheelMeshes.forEach((w) => { w.rotation.x = c.wheelSpin; });
+              c.visual.frontPivots.forEach((pv) => { pv.rotation.y = c.steer * 0.46; });
+              c.visual.root.position.set(c.x, c.y, c.z);
+              c.visual.root.rotation.y = c.yaw;
+              c.visual.blobShadow.position.set(c.x, 0.06, c.z);
+            }
+          });
+          resolveCarCollisions();
+
+          // Broadcast authoritative snapshot at ~18 Hz
+          mpSnapTimer -= dt;
+          if (mpSnapTimer <= 0) {
+            mpSnapTimer = 0.055;
+            mpSendRaw({
+              t: "h_snap",
+              cars: cars.map((c) => ({
+                id: c.netId,
+                x: +c.x.toFixed(2), y: +c.y.toFixed(2), z: +c.z.toFixed(2),
+                vx: +c.vx.toFixed(1), vz: +c.vz.toFixed(1),
+                yaw: +c.yaw.toFixed(3), steer: +c.steer.toFixed(2),
+                hp: +c.hp.toFixed(1), maxHp: c.maxHp,
+                alive: c.alive, missiles: c.missiles,
+                rt: +(c.respawnTimer || 0).toFixed(1)
+              })),
+              pickups: pickups.map((p) => ({ id: p.id, type: p.type, x: p.x, z: p.z }))
+            });
+          }
+        } else if (mpMode === "client") {
+          // Predict own car locally; smoothly interpolate remote players & AI
+          if (player) {
+            updateCarPhysics(player, dt, pInput);
+            mpClientSendTimer -= dt;
+            if (mpClientSendTimer <= 0) {
+              mpClientSendTimer = 0.05;
+              mpSendRaw({
+                t: "c_state",
+                x: +player.x.toFixed(2), y: +player.y.toFixed(2), z: +player.z.toFixed(2),
+                vx: +player.vx.toFixed(1), vz: +player.vz.toFixed(1),
+                yaw: +player.yaw.toFixed(3), steer: +player.steer.toFixed(2),
+                nitro: Math.round(player.nitro)
+              });
+            }
+          }
+          cars.forEach((c) => {
+            if (c.isPlayer || !c.netTarget) return;
+            const t = c.netTarget;
+            const k = Math.min(1, 14 * dt);
+            c.x += (t.x - c.x) * k;
+            c.y += (t.y - c.y) * k;
+            c.z += (t.z - c.z) * k;
+            c.vx = t.vx || 0; c.vz = t.vz || 0;
+            let dy = t.yaw - c.yaw;
+            while (dy > Math.PI) dy -= Math.PI * 2;
+            while (dy < -Math.PI) dy += Math.PI * 2;
+            c.yaw += dy * k;
+            c.steer += ((t.steer || 0) - c.steer) * k;
+            c.wheelSpin += Math.hypot(c.vx, c.vz) * dt * 1.4;
+            c.visual.wheelMeshes.forEach((w) => { w.rotation.x = c.wheelSpin; });
+            c.visual.frontPivots.forEach((pv) => { pv.rotation.y = c.steer * 0.46; });
+            c.visual.root.position.set(c.x, c.y, c.z);
+            c.visual.root.rotation.y = c.yaw;
+            c.visual.blobShadow.position.set(c.x, 0.06, c.z);
+            if (c.muzzleTimer > 0) {
+              c.muzzleTimer -= dt;
+              if (c.muzzleTimer <= 0) { c.visual.muzzleL.visible = false; c.visual.muzzleR.visible = false; }
+            }
+          });
+        }
+
         updateProps(dt);
         updateProjectiles(dt);
         updatePickups(dt);
@@ -3437,7 +4361,7 @@
         updateEnemyBars();
         drawMinimap();
       } else {
-        // Live background arena orbit on menu / end screens
+        // Live background arena orbit on menu / lobby / end screens
         updateParticles(dt);
         updateCamera(dt);
         if (gameState === "win" || gameState === "lose") {
@@ -3477,7 +4401,8 @@
       { path: "data/game_data.json",           type: "json", desc: "Speed, HP, damage & arena config" },
       { path: "scripts_godot/player_car.gd",   type: "gd",   desc: "Godot 4 player driving & combat script" },
       { path: "scripts_godot/enemy_ai.gd",     type: "gd",   desc: "Godot 4 enemy chase/ram/shoot AI" },
-      { path: "scripts_godot/game_manager.gd", type: "gd",   desc: "Godot 4 match flow & win/lose manager" }
+      { path: "scripts_godot/game_manager.gd",       type: "gd",   desc: "Godot 4 match flow & win/lose manager" },
+      { path: "scripts_godot/multiplayer_manager.gd", type: "gd",  desc: "Godot 4 ENet LAN multiplayer (port 7777)" }
     ];
 
     const GAME_DATA_EXPORT = {
@@ -4221,6 +5146,112 @@ func restart_match() -> void:
 \tget_tree().reload_current_scene()
 `;
 
+    const GD_MULTIPLAYER = `extends Node
+## Garage Death Arena — LAN Multiplayer Manager (Godot 4.x)
+## Uses ENetMultiplayerPeer on port 7777 for authoritative host + up to 6 players.
+
+const DEFAULT_PORT := 7777
+const MAX_PLAYERS := 6
+
+signal peer_joined(peer_id: int, player_name: String)
+signal peer_left(peer_id: int)
+signal match_started
+signal connection_status_changed(message: String)
+
+var peer: ENetMultiplayerPeer = null
+var players: Dictionary = {} # peer_id -> { "name": String, "color_index": int }
+var local_name: String = "Driver"
+
+func _ready() -> void:
+\tmultiplayer.peer_connected.connect(_on_peer_connected)
+\tmultiplayer.peer_disconnected.connect(_on_peer_disconnected)
+\tmultiplayer.connected_to_server.connect(_on_connected_to_server)
+\tmultiplayer.connection_failed.connect(_on_connection_failed)
+\tmultiplayer.server_disconnected.connect(_on_server_disconnected)
+
+func host_game(port: int = DEFAULT_PORT, player_name: String = "Host") -> Error:
+\tleave_game()
+\tlocal_name = player_name
+\tpeer = ENetMultiplayerPeer.new()
+\tvar err := peer.create_server(port, MAX_PLAYERS - 1)
+\tif err != OK:
+\t\tconnection_status_changed.emit("Failed to host on port %d (err %d)" % [port, err])
+\t\treturn err
+\tmultiplayer.multiplayer_peer = peer
+\tplayers[1] = { "name": local_name, "color_index": 0 }
+\tconnection_status_changed.emit("Hosting LAN match on port %d" % port)
+\tpeer_joined.emit(1, local_name)
+\treturn OK
+
+func join_game(ip: String, port: int = DEFAULT_PORT, player_name: String = "Driver") -> Error:
+\tleave_game()
+\tlocal_name = player_name
+\tpeer = ENetMultiplayerPeer.new()
+\tvar err := peer.create_client(ip, port)
+\tif err != OK:
+\t\tconnection_status_changed.emit("Failed to connect to %s:%d (err %d)" % [ip, port, err])
+\t\treturn err
+\tmultiplayer.multiplayer_peer = peer
+\tconnection_status_changed.emit("Connecting to %s:%d..." % [ip, port])
+\treturn OK
+
+func leave_game() -> void:
+\tif peer != null:
+\t\tpeer.close()
+\t\tpeer = null
+\tmultiplayer.multiplayer_peer = null
+\tplayers.clear()
+
+func start_match() -> void:
+\tif multiplayer.is_server():
+\t\t_rpc_start_match.rpc()
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_start_match() -> void:
+\tmatch_started.emit()
+
+@rpc("any_peer", "reliable")
+func _rpc_register_player(player_name: String) -> void:
+\tif not multiplayer.is_server():
+\t\treturn
+\tvar sender_id := multiplayer.get_remote_sender_id()
+\tif not players.has(sender_id) and players.size() < MAX_PLAYERS:
+\t\tplayers[sender_id] = { "name": player_name.left(14), "color_index": players.size() }
+\t_rpc_sync_players.rpc(players)
+\tpeer_joined.emit(sender_id, player_name)
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_sync_players(roster: Dictionary) -> void:
+\tplayers = roster
+
+@rpc("any_peer", "unreliable_ordered")
+func sync_car_state(pos: Vector3, rot_y: float, steer: float, hp: float, alive: bool) -> void:
+\t# Override or connect in your Arena scene to apply remote car transforms
+\tpass
+
+func _on_peer_connected(_id: int) -> void:
+\tconnection_status_changed.emit("Player connecting...")
+
+func _on_peer_disconnected(id: int) -> void:
+\tplayers.erase(id)
+\tpeer_left.emit(id)
+\tconnection_status_changed.emit("Player left")
+\tif multiplayer.is_server():
+\t\t_rpc_sync_players.rpc(players)
+
+func _on_connected_to_server() -> void:
+\tconnection_status_changed.emit("Connected to host!")
+\t_rpc_register_player.rpc_id(1, local_name)
+
+func _on_connection_failed() -> void:
+\tconnection_status_changed.emit("Connection failed.")
+\tleave_game()
+
+func _on_server_disconnected() -> void:
+\tconnection_status_changed.emit("Host disconnected.")
+\tleave_game()
+`;
+
     function buildManifestTxt() {
       const lines = [
         "GARAGE DEATH ARENA — GODOT 4 EXPORT MANIFEST",
@@ -4278,7 +5309,8 @@ func restart_match() -> void:
         "   - Duplicate for 5 enemies (add each to group 'enemies'),",
         "     add enemy_car_1.glb / enemy_car_2.glb, attach enemy_ai.gd.",
         "   - Create a Node named GameManager and attach game_manager.gd.",
-        "   - All three scripts read values directly from res://data/game_data.json.",
+        "   - For LAN multiplayer, add multiplayer_manager.gd (ENet, port 7777).",
+        "   - All scripts read values directly from res://data/game_data.json.",
         "",
         "6. ADD INPUT MAP ACTIONS (Project Settings -> Input Map)",
         "   move_forward (W / Up), move_back (S / Down),",
@@ -4321,6 +5353,7 @@ func restart_match() -> void:
         folder.file("scripts_godot/player_car.gd", GD_PLAYER);
         folder.file("scripts_godot/enemy_ai.gd", GD_ENEMY);
         folder.file("scripts_godot/game_manager.gd", GD_MANAGER);
+        folder.file("scripts_godot/multiplayer_manager.gd", GD_MULTIPLAYER);
 
         // 10 separate GLB models
         const modelJobs = [

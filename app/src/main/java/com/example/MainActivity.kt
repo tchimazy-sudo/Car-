@@ -1,8 +1,11 @@
 package com.example
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.Base64
 import android.view.View
@@ -59,17 +62,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.lan.LanMultiplayerManager
 import com.example.ui.theme.MyApplicationTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 private const val GAME_ASSET_URL = "file:///android_asset/index.html"
 
@@ -106,6 +112,12 @@ class MainActivity : ComponentActivity() {
 private class GameBridge(
     private val onEngineError: (String) -> Unit,
     private val onSaveZip: (filename: String, base64Data: String) -> Unit,
+    private val onMpHost: (playerName: String) -> Unit,
+    private val onMpDiscover: () -> Unit,
+    private val onMpStopDiscover: () -> Unit,
+    private val onMpJoin: (ip: String, port: Int) -> Unit,
+    private val onMpSend: (payload: String, targetPeerId: String) -> Unit,
+    private val onMpLeave: () -> Unit,
 ) {
     @JavascriptInterface
     fun onLoadError(message: String) {
@@ -115,6 +127,36 @@ private class GameBridge(
     @JavascriptInterface
     fun saveZipBase64(filename: String, base64Data: String) {
         onSaveZip(filename, base64Data)
+    }
+
+    @JavascriptInterface
+    fun mpHost(playerName: String) {
+        onMpHost(playerName)
+    }
+
+    @JavascriptInterface
+    fun mpDiscover() {
+        onMpDiscover()
+    }
+
+    @JavascriptInterface
+    fun mpStopDiscover() {
+        onMpStopDiscover()
+    }
+
+    @JavascriptInterface
+    fun mpJoin(ip: String, port: Int) {
+        onMpJoin(ip, port)
+    }
+
+    @JavascriptInterface
+    fun mpSend(payload: String, targetPeerId: String) {
+        onMpSend(payload, targetPeerId)
+    }
+
+    @JavascriptInterface
+    fun mpLeave() {
+        onMpLeave()
     }
 }
 
@@ -127,6 +169,44 @@ private fun ArenaHostScreen() {
     var reloadToken by remember { mutableIntStateOf(0) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var pendingZipBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var pendingNearbyAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    val lanManager = remember {
+        LanMultiplayerManager(
+            context = context.applicationContext,
+            emitToWebView = { jsonEvent ->
+                val wv = webViewRef ?: return@LanMultiplayerManager
+                val quoted = JSONObject.quote(jsonEvent)
+                wv.evaluateJavascript("window.onLanEvent && window.onLanEvent(JSON.parse($quoted));", null)
+            },
+        )
+    }
+
+    val nearbyPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { _ ->
+        // Proceed either way; NSD falls back to manual IP entry gracefully if denied
+        val action = pendingNearbyAction
+        pendingNearbyAction = null
+        action?.invoke()
+    }
+
+    fun runWithNearbyPermission(action: () -> Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.NEARBY_WIFI_DEVICES,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                action()
+            } else {
+                pendingNearbyAction = action
+                nearbyPermissionLauncher.launch(Manifest.permission.NEARBY_WIFI_DEVICES)
+            }
+        } else {
+            action()
+        }
+    }
 
     val saveZipLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip"),
@@ -179,6 +259,7 @@ private fun ArenaHostScreen() {
 
     DisposableEffect(Unit) {
         onDispose {
+            lanManager.destroy()
             webViewRef?.apply {
                 stopLoading()
                 removeJavascriptInterface("AndroidBridge")
@@ -245,6 +326,26 @@ private fun ArenaHostScreen() {
                                             )
                                         }
                                 }
+                            },
+                            onMpHost = { name ->
+                                val cleanName = name.trim().take(16).ifBlank { "HOST" }
+                                post { runWithNearbyPermission { lanManager.startHost(cleanName) } }
+                            },
+                            onMpDiscover = {
+                                post { runWithNearbyPermission { lanManager.startDiscovery() } }
+                            },
+                            onMpStopDiscover = {
+                                post { lanManager.stopDiscovery() }
+                            },
+                            onMpJoin = { ip, port ->
+                                val safePort = if (port in 1024..65535) port else LanMultiplayerManager.GAME_PORT
+                                post { lanManager.joinHost(ip, safePort) }
+                            },
+                            onMpSend = { payload, targetPeerId ->
+                                lanManager.send(payload, targetPeerId)
+                            },
+                            onMpLeave = {
+                                post { lanManager.stopAll() }
                             },
                         ),
                         "AndroidBridge",
