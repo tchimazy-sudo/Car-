@@ -5,10 +5,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip and check player car
+      - name: Find and replace monster car
         run: |
           unzip -o garage-death-arena.zip
-          ls -lh garage-death-arena/models/car_monster.glb
+          echo "=== FILES THE GAME LOADS ==="
+          grep -RInE "monster|car_|\.glb" garage-death-arena --include="*.gd" --include="*.tscn" --include="*.tres" || true
+          echo "=== ALL GLB FILES ==="
+          find garage-death-arena -iname "*.glb" -exec ls -lh {} \;
+          for f in $(find garage-death-arena -iname "*monster*.glb" ! -path "*/models/car_monster.glb"); do
+            echo "Replacing $f"
+            cp garage-death-arena/models/car_monster.glb "$f"
+            rm -f "$f.import"
+          done
+          rm -rf garage-death-arena/.godot
           rm -f garage-death-arena/models/car_monster.glb.import
           zip -r GARAGE_DEATH_ARENA_PLAYER.zip garage-death-arena
           ls -lh GARAGE_DEATH_ARENA_PLAYER.zip
