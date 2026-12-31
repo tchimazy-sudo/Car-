@@ -1,0 +1,18 @@
+name: Repack game with player car
+on: workflow_dispatch
+jobs:
+  repack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and check player car
+        run: |
+          unzip -o garage-death-arena.zip
+          ls -lh garage-death-arena/models/car_monster.glb
+          rm -f garage-death-arena/models/car_monster.glb.import
+          zip -r GARAGE_DEATH_ARENA_PLAYER.zip garage-death-arena
+          ls -lh GARAGE_DEATH_ARENA_PLAYER.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GARAGE_DEATH_ARENA_PLAYER
+          path: GARAGE_DEATH_ARENA_PLAYER.zip
